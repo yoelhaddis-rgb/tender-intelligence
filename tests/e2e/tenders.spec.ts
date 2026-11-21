@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { execFileSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "@playwright/test";
 
@@ -83,10 +84,15 @@ test("open a tender, see evidence, save decisions and keep them after reload", a
   await expect(page.getByRole("table")).toContainText("Potentially relevant");
 });
 
-test("a tender without analysis says that analysis has not run", async ({ page }) => {
+test("a missing recording shows an error and keeps the notice available", async ({ page }) => {
   await page.goto("/?q=zwembad&review=all");
   await page.getByRole("link", { name: /zwembad De Waterlelie/ }).click();
-  await expect(page.getByText("Analysis has not run yet")).toBeVisible();
+  const button = page.getByRole("button", { name: "Analyze tender" });
+  if (process.env.APP_MODE !== "recorded") throw new Error("This test requires recorded mode.");
+  await button.click();
+  await expect(page.getByRole("region", { name: "AI assessment" }).getByRole("status")).toContainText("There is no saved recording for this tender.");
+  await expect(button).toBeEnabled();
+  await expect(page.getByText("No assessment yet")).toBeVisible();
   await expect(page.getByText("Synthetic example", { exact: true }).first()).toBeVisible();
 });
 
@@ -172,6 +178,41 @@ test("legacy analysis evidence is marked out of date", async ({ page }) => {
     await expect(page.getByText("Quote found in source", { exact: true })).toHaveCount(0);
   } finally {
     save.run(row.provider, row.promptVersion, row.id);
+    db.close();
+  }
+});
+
+test("a recorded assessment appears with its evidence and is reused", async ({ page }) => {
+  expect(process.env.APP_MODE).toBe("recorded");
+  expect(process.env.DATABASE_URL).toBe("file:./prisma/e2e.db");
+  const db = new DatabaseSync("./prisma/e2e.db");
+  try {
+    execFileSync("npm", ["run", "seed:synthetic"], { stdio: "pipe" });
+    const row = db.prepare("SELECT id FROM Tender WHERE sourceId = 'SYN-FBB99-001-MBR'").get()!;
+    await page.goto(`/tenders/${row.id}`);
+    const panel = page.getByRole("region", { name: "AI assessment" });
+    const analyze = panel.getByRole("button", { name: "Analyze tender" });
+    // Hold the action request until the browser shows the pending state.
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/tenders/*", async route => {
+      if (route.request().method() === "POST") await gate.promise;
+      await route.continue();
+    });
+    try {
+      await analyze.click();
+      await expect(panel.getByRole("button", { name: "Analyzing…" })).toBeDisabled();
+    } finally {
+      gate.resolve();
+    }
+    await expect(panel.getByRole("status")).toHaveText("Your assessment is ready.");
+    await expect(panel.getByText("Recorded result")).toBeVisible();
+    await expect(page.locator("mark").first()).toBeVisible();
+    await analyze.click();
+    await expect(panel.getByRole("status")).toContainText("already checked");
+    await page.reload();
+    await expect(panel.getByText("Recorded result")).toBeVisible();
+  } finally {
+    db.prepare("DELETE FROM Tender WHERE source = 'SYNTHETIC' AND sourceId LIKE 'SYN-FBB99-%'").run();
     db.close();
   }
 });

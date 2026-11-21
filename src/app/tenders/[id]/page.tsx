@@ -119,7 +119,7 @@ export default async function TenderDetailPage({ params }: { params: Promise<{ i
           </div>
         </section>
 
-        <AssessmentPanel analysis={tender.analysis} />
+        <AssessmentPanel tenderId={tender.id} analysis={tender.analysis} />
       </div>
 
       <section aria-labelledby="decision-heading" className="rounded-card border-[1.5px] border-ink bg-surface p-5">
