@@ -20,7 +20,12 @@
     "demo:reset": "tsx prisma/seed.ts --reset-decisions",
     "pretest:e2e": "DATABASE_URL=file:./prisma/e2e.db prisma migrate deploy && DATABASE_URL=file:./prisma/e2e.db npm run demo:reset",
     "analyze": "tsx --conditions=react-server scripts/analyze.ts",
-    "seed:synthetic": "tsx --conditions=react-server scripts/seed-synthetic-tenders.ts"
+    "seed:synthetic": "tsx --conditions=react-server scripts/seed-synthetic-tenders.ts",
+    "eval:build-dataset": "tsx scripts/eval-build-dataset.ts",
+    "eval:analyze": "tsx --conditions=react-server scripts/eval-analyze.ts",
+    "eval:run": "tsx --conditions=react-server scripts/eval-run.ts",
+    "eval:seed-test": "tsx scripts/eval-seed-test.ts",
+    "eval:embed": "tsx --conditions=react-server scripts/eval-embed.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

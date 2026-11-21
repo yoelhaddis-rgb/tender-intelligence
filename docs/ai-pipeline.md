@@ -28,7 +28,7 @@ All prices are USD per 1 million tokens, paid tier, standard (not batch). Read o
 | gemini-3.8-flash | 0.75 (until 2026-12-31, then 1.50) | 3.75 (then 7.50) | Yes | [1] |
 | gemini-2.5-flash-lite | 0.10 | 0.40 | Yes, but not available to new users (measured 404) | [1] |
 | gpt-6-luna (OpenAI adapter) | 0.10 (cached 0.01) | 0.50 | No | [3] |
-| gemini-embedding-001 (later semantic baseline) | 0.15 | – | Yes | [1] |
+| gemini-embedding-001 (semantic baseline, FBB-102) | 0.15 | – | Yes | [1] |
 | gemini-embedding-2 (multimodal alternative) | 0.20 (text) | – | Yes | [1] |
 
 **Data use (Gemini):** the pricing page row "Used to improve our products" says **Yes on the free tier, No on the paid tier** [1]. So on the free tier, Google may use the tender text we send to improve its products. This is fine for public TED notices and synthetic data. Do not send confidential documents on the free tier.
@@ -140,6 +140,15 @@ API keys are read only on the server (`GEMINI_API_KEY`, `OPENAI_API_KEY`). Error
 - Terms per capability = catalog synonyms (DE / NL / EN) + product names in brackets in the catalog name (e.g. HydroSlide). Configurable: `excludeTerms` (default: "paul", a product name that is also a first name), `domainTerms`, `extraTerms`.
 - Matching: case-insensitive, Unicode word boundaries (works with ä, ö, ü, ß), space = hyphen inside a term, short inflection endings allowed (-e, -en, -n, -s, -es, -er, -ern).
 - Level: **HIGH** = a product name, or 2+ terms of one capability; **MEDIUM** = one capability term, or only general domain words; **LOW** = nothing. LOW is predicted `NOT_RELEVANT`, everything else `WORTH_REVIEWING`. This is a prediction for the evaluation; nothing is excluded.
+
+## 8b. Semantic baseline (embeddings, FBB-102)
+
+`src/lib/evaluation/embeddings.ts` embeds notices and catalog entries with `gemini-embedding-001` (768 dimensions,
+task `SEMANTIC_SIMILARITY`, max 6,000 characters per text, 50 texts per request). Each request reserves budget in the
+same `AiCall` ledger (`tenderId = EVAL_SEMANTIC`, `analysisKey = SEMANTIC:<batch hash>`) and settles it like an LLM call.
+The API did not report token counts for embeddings in our calls, so the paid-equivalent uses 1 token per byte (upper bound).
+Vectors are cached in `prisma/eval-cache/embeddings.json` (not committed). Recorded mode never calls the API.
+Details and the evaluation method: [EVALUATION.md](../EVALUATION.md).
 
 ## 9. Live test results (2026-11-21, synthetic data)
 

@@ -1,0 +1,139 @@
+# Evaluation (FBB-102)
+
+How well do three screening methods find the TED notices that Wilo Martin or Wilo Steinhardt should review?
+This page explains the method. **There are no results yet**: results exist only after a person has labelled the
+dataset and a real run has been made.
+
+## 1. What we measure, in plain words
+
+For a sales engineer two things matter most:
+
+1. **Missed opportunities**: relevant notices the method did *not* flag (false negatives). Shown as "Found 9 of 10 relevant tenders".
+2. **Notices a person still has to read**: everything the method flags (true + false positives). Shown as "You would read 14 of 24 notices".
+
+Then the standard numbers:
+
+| Number | Meaning | Formula |
+|---|---|---|
+| Recall | Share of relevant notices that were found | TP / (TP + FN) |
+| Precision | Share of flagged notices that were really relevant | TP / (TP + FP) |
+| F1 | One number that balances recall and precision | 2·TP / (2·TP + FP + FN) |
+| 95% range | Wilson score interval for recall and precision. With ~24 notices the range is wide; take it seriously. | see `src/lib/evaluation/metrics.ts` |
+
+When a denominator is 0 (for example the method flagged nothing), the number is **"Not defined"** with a reason, never 0 or 100%.
+Every number on `/evaluation` states its `n`. Notices labelled *Unsure* are left out and counted separately.
+
+## 2. Dataset (version `v1`)
+
+- **Source:** 250 real TED contract notices, imported with `npm run import:ted -- --max 250 --days 180` on 2026-11-21
+  (default scope: DE, NL, AT, BE, CH, LU; CPV families 45232, 45252, 42122, 904, 4524). One TED request.
+- **Size:** 48 notices, fixed in [`src/fixtures/eval/dataset-v1.json`](src/fixtures/eval/dataset-v1.json) (publication numbers, split, stratum, selection reason).
+- **Sampling: stratified, NOT random.** Each notice is put in one stratum by a transparent rule (`src/lib/evaluation/dataset.ts`):
+
+| Stratum | Rule | In pool | Selected | DEV / TEST |
+|---|---|---|---|---|
+| Likely relevant | a specific capability term **and** field context (field word, core CPV code, or 2+ terms) | 53 | 20 | 10 / 10 |
+| Clearly irrelevant-looking | no capability term, no field word, and CPV noise or no core CPV code. Each noise kind gets one place first: lab equipment / vacuum pumps, chemical toilets, school or building works, heating / electrical / sanitary services | 140 | 16 | 8 / 8 |
+| Ambiguous | everything else: one generic term without context, only an abbreviation (e.g. BMA), only field words, or a core CPV code without any word | 57 | 12 | 6 / 6 |
+
+  Core CPV codes: 45252… (wastewater plant works), 4523242… (sewage works), 452464… (flood prevention), 45232411, 45232400.
+- **Order and split:** inside a stratum the notices are sorted by a seeded SHA-256 hash of the publication number
+  (seed `wilo-tender-intelligence/eval/v1`); the first ones are taken. A second seeded hash splits each stratum half
+  **DEV** (24, used only to choose the semantic threshold) and half **TEST** (24, the reported result).
+  The same pool always gives the same dataset (unit test).
+- **Bias (important):** the set holds far more likely-relevant notices than daily TED traffic. The case says
+  3–5% of notices are relevant; this set was built to hold many more (the real share is known only after
+  labelling). Therefore **precision and "notices to
+  read" are much better here than in practice.** Recall is more transferable, but it is still a small sample and
+  the strata were built with keyword terms, which can favour the keyword method.
+- **Synthetic fixtures** (the 10 `SYN-…` demo tenders) are **never** in the dataset or the metrics. The runner
+  drops every non-`REAL_PUBLIC` notice from dataset `v1`. They are listed in the dataset file only as a separate
+  "synthetic sanity check".
+
+## 3. Labels
+
+- Rubric: [`docs/labelling-rubric.md`](docs/labelling-rubric.md). Labels: *Worth reviewing*, *Not relevant*, *Unsure*.
+- An **assistant suggestion** is shown for each notice. It comes from a separate, transparent procedure
+  (catalog terms + rubric, `src/lib/evaluation/suggest.ts`) and **never** from the LLM under test (unit-tested).
+- Nothing is saved until the person clicks. Saved labels get `reviewStatus` **CONFIRMED** (same as the suggestion)
+  or **CHANGED**. **Only CONFIRMED and CHANGED labels are used.** The LLM and keyword predictions are hidden on the
+  labelling page to avoid anchoring.
+- `EvalLabel` keeps the assistant fields (`suggestedLabel`, `rationale`, `evidence`, `suggestionVersion`) apart from
+  the human fields (`label`, `labeler`, `note`, `labeledAt`).
+
+## 4. Methods
+
+All methods predict *Worth reviewing* or *Not relevant*. Nothing is ever hidden or deleted by a prediction.
+
+| Method | Rule | Variants |
+|---|---|---|
+| **Keyword search** (`src/lib/matching/keyword.ts`) | Worth reviewing if any capability term (synonym or product name) matches | also reported: "incl. field words" (the default rule in keyword.ts) |
+| **Semantic search** | Gemini embeddings (`gemini-embedding-001`, 768 dimensions, task `SEMANTIC_SIMILARITY`) of the notice text (max 6,000 characters) and of each catalog entry (name + description + applications). Score = highest cosine similarity. Threshold = highest F1 on **DEV**, ties to the lower threshold (fewer misses). Applied unchanged to TEST. | – |
+| **AI assessment** (LLM pipeline, `gemini-3.1-flash-lite`, prompt `tender-analysis-v2`) | Worth reviewing if priority HIGH or MEDIUM | also reported: INSUFFICIENT_INFO counts as worth reviewing (safer for recall) |
+
+Embedding model check (2026-11-21, ai.google.dev/gemini-api/docs/embeddings and /pricing, both redirect to
+aistudio.google.com): `gemini-embedding-001` is a current text model ("For text-only use cases, gemini-embedding-001 remains available"),
+input limit 2,048 tokens, default 3,072 dimensions (768 recommended), free tier available, paid price USD 0.15 per
+1M input tokens. `gemini-embedding-2` (USD 0.20) is the newer multimodal model and does not accept `taskType`.
+The embedding API did not return token counts in our calls, so the paid-equivalent cost of the semantic method is an
+**upper bound** (1 token per byte).
+
+Embedding calls go through the same `AiCall` ledger and budget cap as the LLM (`analysisKey` starts with
+`SEMANTIC:`, `tenderId = EVAL_SEMANTIC`). Vectors are cached in `prisma/eval-cache/embeddings.json` (not committed),
+keyed by a hash of model, settings and text. Recorded mode (`APP_MODE=recorded`) never calls the network; if a
+vector is missing the method is saved as **"Not run"** with the reason.
+
+## 5. How to reproduce
+
+```bash
+npm run import:ted -- --max 250 --days 180   # only if the 48 notices are not in your database
+npm run eval:build-dataset                    # applies src/fixtures/eval/dataset-v1.json, writes suggestions
+APP_MODE=live npm run eval:analyze            # LLM analysis of all 48 (free tier, idempotent, batches of AI_MAX_PER_RUN)
+APP_MODE=live npm run eval:embed              # embeddings for the semantic method (cached afterwards)
+npm run dev -- --port 3196                    # then label at http://localhost:3196/evaluation/labels
+npm run eval:run -- --split TEST --method all # refuses with fewer than 10 confirmed labels in TEST
+```
+
+Each run saves one `EvalRun` row per method variant with: config (model, prompt version, catalog version,
+threshold, dataset version, split), metrics, every per-notice prediction, tokens, cost and duration.
+`EvalRun.costEur` is 0 because the money (if any) is already counted in the `AiCall` ledger.
+`npm run eval:build-dataset -- --rebuild` selects a new set from the database and is refused once human labels exist.
+
+## 6. Measured facts about the pipeline runs (not accuracy)
+
+These numbers describe cost and behaviour of the runs on 2026-11-21 (all **measured**). They say **nothing** about accuracy.
+
+**LLM analysis** (`APP_MODE=live npm run eval:analyze`, `gemini-3.1-flash-lite`, prompt `tender-analysis-v2`, free tier):
+
+| | Value |
+|---|---|
+| Notices analysed | 48 of 48 (status OK) |
+| Priority | HIGH 0 · MEDIUM 19 · LOW 29 · INSUFFICIENT_INFO 0 |
+| Priority by stratum | likely relevant: 11 MEDIUM / 9 LOW · ambiguous: 6 / 6 · irrelevant-looking: 2 / 14 |
+| Opportunity type | INDIRECT 18 · DIRECT 1 · NONE 29 |
+| Evidence quotes | 6 quotes in total, 6 verified in the notice text (100%) |
+| Tokens | 164,625 input / 16,019 output (provider usage data) |
+| Model time | 353 s in total, about 7.4 s per notice |
+| Actual cost | EUR 0 (free tier) |
+| Paid-tier equivalent | EUR 0.065 (published price × assumed USD→EUR factor 1.0) |
+| Failed calls | 23 calls failed without charge (Gemini HTTP 503 "high demand" and 504 timeouts); 3 notices needed a second run of the idempotent command |
+
+**Embeddings** (`APP_MODE=live npm run eval:embed`): 71 texts (23 catalog entries + 48 notices) in 2 requests,
+2.4 s, actual cost EUR 0, paid-tier equivalent at most EUR 0.013 (upper bound, the API reported no token count).
+
+**TED:** one search request (250 notices) for the whole dataset.
+
+## 7. Results
+
+**To be filled after labelling.** No metric is reported until a person has labelled the dataset and
+`npm run eval:run` has been run. Copy the numbers from `/evaluation` (with their `n` and 95% ranges) only then.
+
+## 8. Limitations
+
+- **Small sample:** 24 TEST notices; one notice can move a percentage by 5–10 points.
+- **Not random:** the stratified sample inflates the share of relevant notices (see section 2).
+- **Student labels, not Wilo:** labels come from one student using a public capability list.
+- **Single labeler:** no inter-rater agreement can be measured.
+- **Short TED texts:** notice summaries only; tender documents (PDFs) were not read by anyone.
+- **Anchoring:** suggestions use the same catalog terms as the keyword method.
+- **Threshold tuning on 24 DEV notices** is noisy; the semantic result can change a lot with another split.

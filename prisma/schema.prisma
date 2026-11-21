@@ -133,14 +133,21 @@ model EvalLabel {
   split          String
   /// "WORTH_REVIEWING" | "NOT_RELEVANT" | "UNSURE"; null until a human has decided.
   label          String?
-  /// Label proposed by the assistant, shown to the human as a suggestion only.
+  /// Label proposed by the assistant (rubric-based term evidence, NOT the LLM under test). A suggestion only.
   suggestedLabel String?
+  /// Assistant rationale for suggestedLabel.
   rationale      String    @default("")
-  /// JSON array of evidence snippets.
+  /// JSON array of evidence snippets for suggestedLabel.
   evidence       String    @default("[]")
   labeler        String?
   /// "SUGGESTED" | "CONFIRMED" | "CHANGED"
   reviewStatus   String    @default("SUGGESTED")
+  /// Optional note written by the human labeler (kept apart from the assistant rationale above).
+  note           String    @default("")
+  /// Dataset this label belongs to, e.g. "v1" (see src/fixtures/eval/dataset-v1.json).
+  datasetVersion String    @default("v1")
+  /// Version of the suggestion procedure that wrote suggestedLabel / rationale / evidence.
+  suggestionVersion String?
   labeledAt      DateTime?
   createdAt      DateTime  @default(now())
 

@@ -1,0 +1,63 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { expect, test } from "@playwright/test";
+
+// TEST DATA ONLY: scripts/eval-seed-test.ts creates 24 fake "E2E TEST" notices in the e2e database
+// (dataset "e2e-test") and removes them again afterwards, so the other specs see the normal seed.
+const env = { ...process.env, DATABASE_URL: "file:./prisma/e2e.db", APP_MODE: "recorded" };
+const seed = (flag: string) => execFileSync("npx", ["tsx", "scripts/eval-seed-test.ts", flag], { env, stdio: "pipe" });
+const run = () =>
+  spawnSync("npx", ["tsx", "--conditions=react-server", "scripts/eval-run.ts", "--split", "TEST", "--method", "all"], { env, encoding: "utf8" });
+
+test.describe.configure({ mode: "serial" });
+test.beforeAll(() => seed("--setup"));
+test.afterAll(() => seed("--cleanup"));
+
+test("evaluation shows the empty state before any run", async ({ page }) => {
+  await page.goto("/evaluation");
+  await expect(page.getByTestId("eval-empty")).toContainText("No results yet. Label the dataset first.");
+  await expect(page.getByTestId("eval-progress")).toContainText("0 of 24 labelled");
+  await expect(page.getByTestId("test-data-banner")).toBeVisible();
+  await expect(page.getByTestId("headline-card")).toHaveCount(0);
+  await expect(page.getByTestId("limitations")).toContainText("Not a random sample");
+});
+
+test("labelling saves a label on click or key and updates the progress", async ({ page }) => {
+  await page.goto("/evaluation/labels");
+  await expect(page.getByText("The AI result and the keyword result are hidden on this page")).toBeVisible();
+  await expect(page.getByTestId("label-progress")).toHaveText("0 of 24 labelled");
+  const card = page.getByTestId("label-card");
+  await expect(card.getByText("Assistant suggestion:")).toBeVisible();
+  const firstTitle = await card.getByRole("heading", { level: 2 }).innerText();
+
+  await card.getByRole("button", { name: /Worth reviewing/ }).click();
+  await expect(page.getByTestId("label-progress")).toHaveText("1 of 24 labelled");
+  // The page moves on to the next unlabelled notice.
+  await expect(card.getByRole("heading", { level: 2 })).not.toHaveText(firstTitle);
+
+  await page.keyboard.press("2");
+  await expect(page.getByTestId("label-progress")).toHaveText("2 of 24 labelled");
+
+  await page.reload();
+  await expect(page.getByTestId("label-progress")).toHaveText("2 of 24 labelled");
+});
+
+test("a run is refused with too few labels, then shows results on fake confirmed labels", async ({ page }) => {
+  const refused = run();
+  expect(refused.status).toBe(2);
+  expect(refused.stderr).toContain("Refused");
+
+  seed("--confirm-all");
+  const ok = run();
+  expect(ok.status, ok.stderr).toBe(0);
+
+  await page.goto("/evaluation");
+  await expect(page.getByTestId("test-data-banner")).toBeVisible();
+  const cards = page.getByTestId("headline-card");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.filter({ hasText: "Keyword search" })).toContainText(/Found \d+ of 5 relevant tenders/);
+  await expect(cards.filter({ hasText: "Keyword search" })).toContainText(/You would read \d+ of 11 notices/);
+  await expect(cards.filter({ hasText: "Semantic search" })).toContainText("Not run:");
+  await expect(cards.filter({ hasText: "AI assessment" })).toContainText("Not run:");
+  await expect(page.getByRole("heading", { name: "Comparison" })).toBeVisible();
+  await expect(page.getByTestId("error-table")).toContainText("E2E TEST");
+});
