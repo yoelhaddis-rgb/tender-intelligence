@@ -1,11 +1,12 @@
 import "server-only";
-import { getAiConfig } from "@/lib/ai/config";
-import { PROMPT_VERSION } from "@/lib/ai/prompt";
 import { db } from "@/lib/db/client";
-import { DATASET_VERSION } from "./dataset";
 import { isConfirmed } from "./metrics";
-import { VARIANTS } from "./methods";
-import { currentDatasetVersion, isTestDataset, type ItemResult, type NotRunMetrics, type RunConfig, type RunMetrics } from "./run-types";
+import { buildErrorRows, inVariantOrder, type ErrorRow, type RunView } from "./report";
+import {
+  currentDatasetVersion, isTestDataset,
+  type AnyRunMetrics, type ItemResult, type RunConfig, type SnapshotConfig, type SnapshotLabel,
+} from "./run-types";
+import { isTextChanged, type RevealedSuggestion } from "./schema";
 import type { SuggestionEvidence } from "./suggest";
 
 export type Progress = {
@@ -13,11 +14,14 @@ export type Progress = {
   labelled: number;
   scorable: number;
   unsure: number;
+  /** Saved labels whose notice text changed afterwards; they need a new check and do not count. */
+  textChanged: number;
   perSplit: Record<"DEV" | "TEST", { total: number; labelled: number; scorable: number }>;
 };
 
 export type LabelItem = {
   tenderId: string;
+  datasetVersion: string;
   publicationNumber: string;
   title: string;
   buyerName: string | null;
@@ -27,14 +31,19 @@ export type LabelItem = {
   sourceUrl: string | null;
   synthetic: boolean;
   split: string;
-  suggestedLabel: string | null;
-  rationale: string;
-  evidence: SuggestionEvidence[];
+  /**
+   * The assistant suggestion. null until the person saved a first label for this notice
+   * (blind first label): it is not even sent to the browser before that.
+   */
+  suggestion: RevealedSuggestion | null;
   label: string | null;
+  firstLabel: string | null;
   labeler: string | null;
   note: string;
   reviewStatus: string;
   labeledAt: string | null;
+  /** The notice text changed after it was labelled: please check again. */
+  textChanged: boolean;
 };
 
 function parseJson<T>(text: string, fallback: T): T {
@@ -45,12 +54,18 @@ function parseJson<T>(text: string, fallback: T): T {
   }
 }
 
-function progressOf(rows: { split: string; label: string | null; reviewStatus: string }[]): Progress {
+type ProgressRow = { split: string; label: string | null; reviewStatus: string; textChanged: boolean };
+
+function progressOf(rows: ProgressRow[]): Progress {
   const perSplit = { DEV: { total: 0, labelled: 0, scorable: 0 }, TEST: { total: 0, labelled: 0, scorable: 0 } };
-  let labelled = 0, scorable = 0, unsure = 0;
+  let labelled = 0, scorable = 0, unsure = 0, textChanged = 0;
   for (const r of rows) {
     const s = perSplit[r.split === "DEV" ? "DEV" : "TEST"];
     s.total++;
+    if (r.textChanged) {
+      textChanged++;
+      continue;
+    }
     const done = r.label !== null && isConfirmed(r.reviewStatus);
     if (done) {
       labelled++;
@@ -62,7 +77,7 @@ function progressOf(rows: { split: string; label: string | null; reviewStatus: s
       }
     }
   }
-  return { total: rows.length, labelled, scorable, unsure, perSplit };
+  return { total: rows.length, labelled, scorable, unsure, textChanged, perSplit };
 }
 
 async function datasetRows(version: string) {
@@ -74,9 +89,13 @@ async function datasetRows(version: string) {
   return rows.filter((r) => isTestDataset(version) || r.tender.dataCategory === "REAL_PUBLIC");
 }
 
+function progressRows(rows: Awaited<ReturnType<typeof datasetRows>>): ProgressRow[] {
+  return rows.map((r) => ({ split: r.split, label: r.label, reviewStatus: r.reviewStatus, textChanged: isTextChanged(r, r.tender.contentHash) }));
+}
+
 /**
- * Data for the labelling page. On purpose this contains NO machine prediction (no LLM priority,
- * no keyword result), so the person is not anchored by the method under test.
+ * Data for the labelling page. On purpose this contains NO machine prediction (no LLM priority, no keyword
+ * result), and the assistant suggestion only for notices the person has already labelled once (blind first label).
  */
 export async function getLabelingData(): Promise<{ datasetVersion: string | null; testData: boolean; items: LabelItem[]; progress: Progress }> {
   const version = await currentDatasetVersion(db);
@@ -87,131 +106,95 @@ export async function getLabelingData(): Promise<{ datasetVersion: string | null
   return {
     datasetVersion: version,
     testData: isTestDataset(version),
-    progress: progressOf(rows),
-    items: rows.map((r) => ({
-      tenderId: r.tenderId,
-      publicationNumber: r.tender.sourceId,
-      title: r.tender.title,
-      buyerName: r.tender.buyerName,
-      buyerCountry: r.tender.buyerCountry,
-      cpvCodes: parseJson<string[]>(r.tender.cpvCodes, []),
-      text: r.tender.description.trim() ? r.tender.description : r.tender.analysisText,
-      sourceUrl: r.tender.sourceUrl,
-      synthetic: r.tender.dataCategory !== "REAL_PUBLIC",
-      split: r.split,
-      suggestedLabel: r.suggestedLabel,
-      rationale: r.rationale,
-      evidence: parseJson<SuggestionEvidence[]>(r.evidence, []),
-      label: r.label,
-      labeler: r.labeler,
-      note: r.note,
-      reviewStatus: r.reviewStatus,
-      labeledAt: r.labeledAt?.toISOString() ?? null,
-    })),
+    progress: progressOf(progressRows(rows)),
+    items: rows.map((r) => {
+      const revealed = r.firstLabel !== null || r.label !== null;
+      return {
+        tenderId: r.tenderId,
+        datasetVersion: r.datasetVersion,
+        publicationNumber: r.tender.sourceId,
+        title: r.tender.title,
+        buyerName: r.tender.buyerName,
+        buyerCountry: r.tender.buyerCountry,
+        cpvCodes: parseJson<string[]>(r.tender.cpvCodes, []),
+        text: r.tender.description.trim() ? r.tender.description : r.tender.analysisText,
+        sourceUrl: r.tender.sourceUrl,
+        synthetic: r.tender.dataCategory !== "REAL_PUBLIC",
+        split: r.split,
+        suggestion: revealed
+          ? { suggestedLabel: r.suggestedLabel, rationale: r.rationale, evidence: parseJson<SuggestionEvidence[]>(r.evidence, []) }
+          : null,
+        label: r.label,
+        firstLabel: r.firstLabel,
+        labeler: r.labeler,
+        note: r.note,
+        reviewStatus: r.reviewStatus,
+        labeledAt: r.labeledAt?.toISOString() ?? null,
+        textChanged: isTextChanged(r, r.tender.contentHash),
+      };
+    }),
   };
 }
 
-export type RunView = {
+export type SnapshotView = {
   id: string;
   startedAt: Date;
-  config: RunConfig;
-  metrics: RunMetrics | NotRunMetrics;
-  results: ItemResult[];
-};
-
-export type ErrorRow = {
-  tenderId: string;
-  publicationNumber: string;
-  title: string;
-  sourceUrl: string | null;
-  label: string;
-  note: string;
-  labeler: string | null;
-  predictions: { key: string; predicted: string | null; wrong: boolean }[];
-  llmExplanation: string | null;
-  llmPriority: string | null;
+  finishedAt: Date | null;
+  config: SnapshotConfig;
+  /** Labels frozen in the snapshot that were used in the metrics. */
+  countedLabels: number;
 };
 
 export type EvaluationData = {
   datasetVersion: string | null;
   testData: boolean;
+  /** Live labelling progress (current labels, not the snapshot). */
   progress: Progress;
-  /** Latest run per variant, in VARIANTS order. */
+  /** The latest COMPLETE snapshot of the dataset, or null. */
+  snapshot: SnapshotView | null;
+  /** Runs of that snapshot, one per variant, in VARIANTS order. */
   test: RunView[];
   dev: RunView[];
   errors: ErrorRow[];
 };
 
-function latestPerVariant(runs: RunView[]): RunView[] {
-  const out: RunView[] = [];
-  for (const v of VARIANTS) {
-    const hit = runs.find((r) => r.config.family === v.family && r.config.variant === v.variant);
-    if (hit) out.push(hit);
-  }
-  return out;
-}
-
 export async function getEvaluationData(): Promise<EvaluationData> {
   const version = await currentDatasetVersion(db);
-  const empty = { DEV: { total: 0, labelled: 0, scorable: 0 }, TEST: { total: 0, labelled: 0, scorable: 0 } };
   if (!version) {
-    return { datasetVersion: null, testData: false, progress: { total: 0, labelled: 0, scorable: 0, unsure: 0, perSplit: empty }, test: [], dev: [], errors: [] };
+    return { datasetVersion: null, testData: false, progress: progressOf([]), snapshot: null, test: [], dev: [], errors: [] };
   }
   const rows = await datasetRows(version);
-  const runsRaw = await db.evalRun.findMany({ where: { datasetVersion: version }, orderBy: { startedAt: "desc" } });
-  const runs: RunView[] = runsRaw.map((r) => ({
+  const progress = progressOf(progressRows(rows));
+  const snap = await db.evalSnapshot.findFirst({
+    where: { datasetVersion: version, status: "COMPLETE" },
+    orderBy: { startedAt: "desc" },
+    include: { runs: true },
+  });
+  if (!snap) return { datasetVersion: version, testData: isTestDataset(version), progress, snapshot: null, test: [], dev: [], errors: [] };
+
+  const runs: RunView[] = snap.runs.map((r) => ({
     id: r.id,
     startedAt: r.startedAt,
     config: parseJson<RunConfig>(r.config, {} as RunConfig),
-    metrics: parseJson<RunMetrics | NotRunMetrics>(r.metrics, { notRun: true, reason: "Saved metrics could not be read." }),
+    metrics: parseJson<AnyRunMetrics>(r.metrics, { notRun: true, reason: "Saved metrics could not be read." }),
     results: parseJson<ItemResult[]>(r.results, []),
   }));
-  const test = latestPerVariant(runs.filter((r) => r.config.split === "TEST"));
-  const dev = latestPerVariant(runs.filter((r) => r.config.split === "DEV"));
-
-  // Error analysis: every notice that at least one method got wrong on TEST.
-  const ran = test.filter((r) => !r.metrics.notRun);
-  const wrongIds = new Set<string>();
-  for (const r of ran) {
-    const m = r.metrics as RunMetrics;
-    m.missedTenderIds.forEach((id) => wrongIds.add(id));
-    m.falsePositiveTenderIds.forEach((id) => wrongIds.add(id));
-  }
-  const byId = new Map(rows.map((r) => [r.tenderId, r]));
-  const model = getAiConfig().model;
-  const analyses = wrongIds.size
-    ? await db.analysis.findMany({
-        where: { tenderId: { in: [...wrongIds] }, method: "LLM", model, promptVersion: PROMPT_VERSION, status: "OK" },
-        select: { tenderId: true, priority: true, output: true, sourceHash: true },
-      })
-    : [];
-  const analysisById = new Map(
-    analyses.filter((a) => a.sourceHash === byId.get(a.tenderId)?.tender.contentHash).map((a) => [a.tenderId, a]),
-  );
-  const errors: ErrorRow[] = [...wrongIds].flatMap((id) => {
-    const row = byId.get(id);
-    if (!row || !row.label) return [];
-    const a = analysisById.get(id);
-    return [{
-      tenderId: id,
-      publicationNumber: row.tender.sourceId,
-      title: row.tender.title,
-      sourceUrl: row.tender.sourceUrl,
-      label: row.label,
-      note: row.note,
-      labeler: row.labeler,
-      predictions: ran.map((r) => {
-        const item = r.results.find((x) => x.tenderId === id);
-        const predicted = item?.predicted ?? null;
-        return { key: `${r.config.family}:${r.config.variant}`, predicted, wrong: predicted !== null && predicted !== row.label };
-      }),
-      llmExplanation: a ? (parseJson<{ explanation?: string }>(a.output, {}).explanation ?? null) : null,
-      llmPriority: a?.priority ?? null,
-    }];
-  });
-  errors.sort((x, y) => (x.label === y.label ? x.title.localeCompare(y.title) : x.label === "WORTH_REVIEWING" ? -1 : 1));
-
-  return { datasetVersion: version, testData: isTestDataset(version), progress: progressOf(rows), test, dev, errors };
+  const labels = parseJson<SnapshotLabel[]>(snap.labels, []);
+  const test = inVariantOrder(runs.filter((r) => r.config.split === "TEST"));
+  const dev = inVariantOrder(runs.filter((r) => r.config.split === "DEV"));
+  return {
+    datasetVersion: version,
+    testData: isTestDataset(version),
+    progress,
+    snapshot: {
+      id: snap.id, startedAt: snap.startedAt, finishedAt: snap.finishedAt,
+      config: parseJson<SnapshotConfig>(snap.config, {} as SnapshotConfig),
+      countedLabels: labels.filter((l) => l.counted).length,
+    },
+    test,
+    dev,
+    errors: buildErrorRows(labels, test),
+  };
 }
 
-export { DATASET_VERSION };
+export type { ErrorRow, RunView };

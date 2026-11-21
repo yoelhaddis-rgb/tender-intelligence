@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { labelInputSchema, LABEL_NOTE_MAX, reviewStatusFor } from "@/lib/evaluation/schema";
 
 describe("labelInputSchema", () => {
-  const ok = { tenderId: "abc", label: "WORTH_REVIEWING", labeler: " Yoel ", note: " fits " };
+  const ok = { tenderId: "abc", datasetVersion: "v1", label: "WORTH_REVIEWING", labeler: " Yoel ", note: " fits " };
 
   it("accepts a valid label and trims text", () => {
-    expect(labelInputSchema.parse(ok)).toEqual({ tenderId: "abc", label: "WORTH_REVIEWING", labeler: "Yoel", note: "fits" });
+    expect(labelInputSchema.parse(ok)).toEqual({ tenderId: "abc", datasetVersion: "v1", label: "WORTH_REVIEWING", labeler: "Yoel", note: "fits" });
     expect(labelInputSchema.parse({ ...ok, note: undefined }).note).toBe("");
   });
 
@@ -24,9 +24,9 @@ describe("labelInputSchema", () => {
 });
 
 describe("reviewStatusFor", () => {
-  it("is CONFIRMED when the person agrees with the suggestion, CHANGED otherwise", () => {
+  it("is CONFIRMED when the label equals the person's first label, CHANGED otherwise", () => {
     expect(reviewStatusFor("NOT_RELEVANT", "NOT_RELEVANT")).toBe("CONFIRMED");
     expect(reviewStatusFor("WORTH_REVIEWING", "NOT_RELEVANT")).toBe("CHANGED");
-    expect(reviewStatusFor("UNSURE", null)).toBe("CHANGED");
+    expect(reviewStatusFor("UNSURE", null)).toBe("CONFIRMED");
   });
 });

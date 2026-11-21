@@ -12,11 +12,13 @@ import { getAiConfig } from "@/lib/ai/config";
 import { getSpentEur } from "@/lib/ai/cost";
 import { PROMPT_VERSION } from "@/lib/ai/prompt";
 import { db } from "@/lib/db/client";
-import { DATASET_VERSION } from "@/lib/evaluation/dataset";
+import { currentDatasetVersion } from "@/lib/evaluation/run-types";
 
 async function main() {
-  const { values } = parseArgs({ options: { dataset: { type: "string", default: DATASET_VERSION } } });
+  const { values } = parseArgs({ options: { dataset: { type: "string" } } });
   const config = getAiConfig();
+  values.dataset ??= (await currentDatasetVersion(db)) ?? undefined;
+  if (!values.dataset) throw new Error("No dataset. Run npm run eval:build-dataset first.");
   const labels = await db.evalLabel.findMany({
     where: { datasetVersion: values.dataset, tender: { dataCategory: "REAL_PUBLIC" } },
     select: { tenderId: true },

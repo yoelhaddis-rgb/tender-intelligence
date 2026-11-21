@@ -28,6 +28,10 @@ Every number on `/evaluation` states its `n`. Notices labelled *Unsure* are left
 - **Source:** 250 real TED contract notices, imported with `npm run import:ted -- --max 250 --days 180` on 2026-11-21
   (default scope: DE, NL, AT, BE, CH, LU; CPV families 45232, 45252, 42122, 904, 4524). One TED request.
 - **Size:** 48 notices, fixed in [`src/fixtures/eval/dataset-v1.json`](src/fixtures/eval/dataset-v1.json) (publication numbers, split, stratum, selection reason).
+- **Exact input records:** [`src/fixtures/eval/dataset-v1-records.json`](src/fixtures/eval/dataset-v1-records.json) holds the
+  48 notices exactly as they were in the database used for the set (normalised fields, `analysisText`, `contentHash`
+  and the raw TED record; public TED data, about 0.7 MB). Archived on 2026-11-21 from that database. A unit test checks
+  that every v1 notice is in it once and that each `contentHash` is the SHA-256 of its text.
 - **Sampling: stratified, NOT random.** Each notice is put in one stratum by a transparent rule (`src/lib/evaluation/dataset.ts`):
 
 | Stratum | Rule | In pool | Selected | DEV / TEST |
@@ -55,11 +59,19 @@ Every number on `/evaluation` states its `n`. Notices labelled *Unsure* are left
 - Rubric: [`docs/labelling-rubric.md`](docs/labelling-rubric.md). Labels: *Worth reviewing*, *Not relevant*, *Unsure*.
 - An **assistant suggestion** is shown for each notice. It comes from a separate, transparent procedure
   (catalog terms + rubric, `src/lib/evaluation/suggest.ts`) and **never** from the LLM under test (unit-tested).
-- Nothing is saved until the person clicks. Saved labels get `reviewStatus` **CONFIRMED** (same as the suggestion)
-  or **CHANGED**. **Only CONFIRMED and CHANGED labels are used.** The LLM and keyword predictions are hidden on the
-  labelling page to avoid anchoring.
+- **Blind first label.** The suggestion, its highlighted words and any button cue are hidden until the person has
+  saved a first label for the notice ("Decide first; the word-based hint appears after you choose"). The server does
+  not even send the suggestion to the browser before that (unit- and e2e-tested). The first label is stored for good in
+  `EvalLabel.firstLabel` / `firstLabeledAt`. After the hint appears the person may change the label;
+  `reviewStatus` is then **CHANGED** (differs from their own first label) or **CONFIRMED** (same as their first label).
+  **Only CONFIRMED and CHANGED labels are used.** Agreement with the hint can be measured later from `firstLabel` vs
+  `suggestedLabel`.
+- **Labels are bound to the text.** `EvalLabel.labeledContentHash` is the `Tender.contentHash` of the text the label
+  was given on. A label counts only while it equals the current `contentHash`. If a new TED import changes the text,
+  the label shows **"Text changed: please check again"** on the labelling page and is left out (`excludedTextChanged`).
+- The LLM and keyword predictions are hidden on the labelling page to avoid anchoring.
 - `EvalLabel` keeps the assistant fields (`suggestedLabel`, `rationale`, `evidence`, `suggestionVersion`) apart from
-  the human fields (`label`, `labeler`, `note`, `labeledAt`).
+  the human fields (`label`, `firstLabel`, `labeler`, `note`, `labeledAt`, `labeledContentHash`).
 
 ## 4. Methods
 
@@ -86,18 +98,47 @@ vector is missing the method is saved as **"Not run"** with the reason.
 ## 5. How to reproduce
 
 ```bash
-npm run import:ted -- --max 250 --days 180   # only if the 48 notices are not in your database
-npm run eval:build-dataset                    # applies src/fixtures/eval/dataset-v1.json, writes suggestions
+npm run eval:build-dataset -- --from-archive  # restores the 48 notices from dataset-v1-records.json if missing, then applies v1
+                                              # (or: npm run import:ted -- --max 250 --days 180, then npm run eval:build-dataset)
 APP_MODE=live npm run eval:analyze            # LLM analysis of all 48 (free tier, idempotent, batches of AI_MAX_PER_RUN)
 APP_MODE=live npm run eval:embed              # embeddings for the semantic method (cached afterwards)
 npm run dev -- --port 3196                    # then label at http://localhost:3196/evaluation/labels
-npm run eval:run -- --split TEST --method all # refuses with fewer than 10 confirmed labels in TEST
+npm run eval:run                              # one snapshot: TEST and DEV, all methods
 ```
 
-Each run saves one `EvalRun` row per method variant with: config (model, prompt version, catalog version,
-threshold, dataset version, split), metrics, every per-notice prediction, tokens, cost and duration.
+**Dataset builds.** `eval:build-dataset` refuses an incomplete build: when a notice of the definition is not in the
+database (and not restored from the archive), nothing is written. `--rebuild` selects a set again from the imported
+notices and always makes a **new version** (`v2`, `v3`, …, with its own definition and records file); it never reuses
+or changes `v1`. It is refused once human labels exist, unless `--force`. Each version has its own `EvalLabel` rows
+(`@@unique([tenderId, datasetVersion])`), so rows of other versions are ignored. The page and the runner use the
+highest version in the database.
+
+**Snapshots.** One `npm run eval:run` makes one `EvalSnapshot`:
+
+1. It checks that the `EvalLabel` rows of the dataset version match the definition exactly (same notices, same
+   split). Otherwise it refuses and saves nothing.
+2. It refuses when a chosen split has fewer than 10 counted labels (Unsure and "text changed" do not count).
+3. It freezes every label it uses (label, first label, `labeledContentHash`, current `contentHash`, note, labeler) in the
+   snapshot, and saves one `EvalRun` row per method variant and split with the same `snapshotId`: config (model,
+   prompt version, catalog version, threshold, dataset version, split), metrics, every per-notice prediction (for the
+   LLM also the saved priority and explanation), tokens, cost and duration.
+4. Only when all rows are saved is the snapshot marked `COMPLETE`. The page shows **only the latest COMPLETE
+   snapshot**; the error table is built from that snapshot's frozen labels and predictions, never from labels changed later.
+
+**Complete predictions or no numbers.** A method gets metrics only if it has a current prediction for **every**
+counted notice of the split. For the LLM that means an analysis with status OK, the configured model and prompt
+version, and `sourceHash == contentHash`. If any is missing or stale, the run is saved as **"Incomplete: N predictions
+missing"** and shows no recall, precision or F1, because numbers on fewer notices would not be comparable.
+
 `EvalRun.costEur` is 0 because the money (if any) is already counted in the `AiCall` ledger.
-`npm run eval:build-dataset -- --rebuild` selects a new set from the database and is refused once human labels exist.
+
+**Cost of setup vs scoring.** For semantic search the catalog embeddings and the DEV embeddings (used to choose the
+threshold) are one-off **setup**. They are reported on their own row ("one-off setup") and are **not** part of the
+cost of scoring the TEST notices. The scoring row counts only the TEST notice embeddings.
+
+**Test data.** `npm run eval:seed-test` writes fake "E2E TEST" notices only when `EVAL_TEST_MODE=1` **and**
+`DATABASE_URL` points to a file named `e2e.db`. The pages show the test dataset only when `EVAL_TEST_MODE=1`
+(set by `npm run test:e2e`), and always with a "Test data" banner.
 
 ## 6. Measured facts about the pipeline runs (not accuracy)
 
@@ -135,5 +176,6 @@ These numbers describe cost and behaviour of the runs on 2026-11-21 (all **measu
 - **Student labels, not Wilo:** labels come from one student using a public capability list.
 - **Single labeler:** no inter-rater agreement can be measured.
 - **Short TED texts:** notice summaries only; tender documents (PDFs) were not read by anyone.
-- **Anchoring:** suggestions use the same catalog terms as the keyword method.
+- **Anchoring:** suggestions use the same catalog terms as the keyword method. The first label is blind and kept,
+  but a person can still change it after seeing the hint.
 - **Threshold tuning on 24 DEV notices** is noisy; the semantic result can change a lot with another split.

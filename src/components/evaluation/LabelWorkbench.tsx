@@ -26,8 +26,9 @@ function highlight(text: string, terms: string[]): { text: string; hit: boolean 
   return text.split(re).map((part, i) => ({ text: part, hit: i % 2 === 1 })).filter((p) => p.text.length > 0);
 }
 
+/** Labelled, confirmed and given on the current notice text. */
 function isDone(item: LabelItem): boolean {
-  return item.label !== null && (item.reviewStatus === "CONFIRMED" || item.reviewStatus === "CHANGED");
+  return item.label !== null && !item.textChanged && (item.reviewStatus === "CONFIRMED" || item.reviewStatus === "CHANGED");
 }
 
 export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) {
@@ -36,9 +37,10 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
   const order = useMemo(() => {
     const idx = items.map((_, i) => i);
     return unlabelledFirst ? [...idx.filter((i) => !isDone(items[i])), ...idx.filter((i) => isDone(items[i]))] : idx;
-    // Re-order only when the filter changes, not after every save (the card must not jump away).
+    // Re-order only when the filter changes, not after a save or a server refresh (the card must not jump away,
+    // because the hint is shown on the same card right after the first label is saved).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unlabelledFirst, initialItems]);
+  }, [unlabelledFirst]);
   const [pos, setPos] = useState(0);
   const current = items[order[pos] ?? 0];
   const [labeler, setLabeler] = useState("Yoel");
@@ -89,18 +91,22 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
       /* ignore */
     }
     startTransition(async () => {
-      const result = await saveEvalLabel({ tenderId: current.tenderId, label, labeler: name, note });
+      const first = current.firstLabel === null;
+      const result = await saveEvalLabel({ tenderId: current.tenderId, datasetVersion: current.datasetVersion, label, labeler: name, note });
       if (!result.ok) {
         setMessage({ tone: "error", text: result.message });
         return;
       }
+      // The suggestion arrives only now, after the label is saved (blind first label).
       setItems((prev) => prev.map((it) => (it.tenderId === result.saved.tenderId ? { ...it, ...result.saved } : it)));
-      setMessage({ tone: "ok", text: `Saved: ${LABEL_WORDS[label]}.` });
-      // Move on to the next card that still needs a label.
-      const nextPos = order.findIndex((i, p) => p > pos && !isDone(items[i]) && items[i].tenderId !== current.tenderId);
-      if (nextPos >= 0) setPos(nextPos);
+      setMessage({
+        tone: "ok",
+        text: first
+          ? `Saved: ${LABEL_WORDS[label]}. The word-based hint is now shown below for comparison. Change your label if you want, then go to the next notice (n).`
+          : `Saved: ${LABEL_WORDS[label]}.`,
+      });
     });
-  }, [current, labeler, note, order, pos, items, pending]);
+  }, [current, labeler, note, pending]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -124,8 +130,11 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
   }, [save, go]);
 
   if (!current) return null;
-  const parts = highlight(current.text, current.evidence.map((e) => e.term));
-  const titleParts = highlight(current.title, current.evidence.map((e) => e.term));
+  // Before the first label is saved there is no suggestion in the browser, so nothing can be highlighted.
+  const suggestion = current.suggestion;
+  const terms = suggestion ? suggestion.evidence.map((e) => e.term) : [];
+  const parts = highlight(current.text, terms);
+  const titleParts = highlight(current.title, terms);
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   return (
@@ -155,10 +164,10 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
         <nav aria-label="All notices" className="flex flex-wrap gap-1 pt-1">
           {order.map((i, p) => {
             const it = items[i];
-            const state = isDone(it) ? (it.label === "UNSURE" ? "bg-amber-bg text-amber-text" : "bg-mint text-teal-text") : "bg-surface text-ink-2";
+            const state = it.textChanged ? "bg-[#fbe3d6] text-orange" : isDone(it) ? (it.label === "UNSURE" ? "bg-amber-bg text-amber-text" : "bg-mint text-teal-text") : "bg-surface text-ink-2";
             return (
               <button key={it.tenderId} type="button" onClick={() => { setMessage(null); setPos(p); }} aria-current={p === pos ? "true" : undefined}
-                title={`${it.title}${isDone(it) ? ` · ${LABEL_WORDS[it.label!]}` : " · not labelled"}`}
+                title={`${it.title}${it.textChanged ? " · text changed, please check again" : isDone(it) ? ` · ${LABEL_WORDS[it.label!]}` : " · not labelled"}`}
                 className={`h-7 min-w-7 rounded-[4px] border px-1 text-xs tabular-nums ${state} ${p === pos ? "border-ink font-bold" : "border-line"}`}>
                 {p + 1}
               </button>
@@ -183,6 +192,13 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
           </dl>
         </header>
 
+        {current.textChanged && (
+          <p className="rounded-[6px] border border-orange bg-[#fbe3d6] px-3 py-2 text-sm font-semibold text-orange" data-testid="text-changed">
+            Text changed: please check again. The notice text is not the text you labelled, so your earlier label ({LABEL_WORDS[current.label!]}) does
+            not count until you choose again.
+          </p>
+        )}
+
         <div>
           <div ref={textRef} className={`whitespace-pre-line font-serif text-[15px] leading-7 text-ink ${expanded ? "max-h-[32rem] overflow-y-auto" : "line-clamp-[12]"}`} data-testid="notice-text">
             {parts.map((p, i) => p.hit ? <mark key={i} className="bg-[linear-gradient(transparent_50%,var(--evidence)_50%)] bg-transparent text-inherit">{p.text}</mark> : <Fragment key={i}>{p.text}</Fragment>)}
@@ -194,23 +210,35 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
           )}
         </div>
 
-        <section aria-label="Assistant suggestion" className="grid gap-2 rounded-[6px] border border-dashed border-ink-3 bg-paper p-3 text-sm">
-          <p>
-            <span className="font-semibold">Assistant suggestion: {current.suggestedLabel ? LABEL_WORDS[current.suggestedLabel] : "none"}</span>{" "}
-            <span className="text-xs text-ink-2">(from words on the capability list, needs your confirmation; not the AI under test)</span>
+        {suggestion ? (
+          <section aria-label="Assistant suggestion" data-testid="assistant-suggestion" className="grid gap-2 rounded-[6px] border border-dashed border-ink-3 bg-paper p-3 text-sm">
+            <p>
+              <span className="font-semibold">Word-based hint: {suggestion.suggestedLabel ? LABEL_WORDS[suggestion.suggestedLabel] : "none"}</span>{" "}
+              <span className="text-xs text-ink-2">(from words on the capability list; not the AI under test)</span>
+            </p>
+            {current.firstLabel && (
+              <p className="text-xs text-ink-2">
+                Your first choice was <strong>{LABEL_WORDS[current.firstLabel]}</strong>
+                {suggestion.suggestedLabel === current.firstLabel ? ", the same as the hint." : ", not the same as the hint."} Your first choice is kept either way.
+              </p>
+            )}
+            <p className="text-ink-2">{suggestion.rationale}</p>
+            {suggestion.evidence.length > 0 && (
+              <ul className="grid gap-1">
+                {suggestion.evidence.slice(0, 6).map((e, i) => (
+                  <li key={i} className="text-xs">
+                    <mark className="bg-evidence px-1 text-inherit">{e.match}</mark> → {e.capabilityName} ({e.brand}){e.strength === "weak" ? " · short abbreviation, may mean something else" : ""}
+                    <span className="block font-serif text-ink-2">{e.snippet}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : (
+          <p className="rounded-[6px] border border-dashed border-ink-3 bg-paper p-3 text-sm text-ink-2" data-testid="hint-hidden">
+            Decide first; the word-based hint appears after you choose.
           </p>
-          <p className="text-ink-2">{current.rationale}</p>
-          {current.evidence.length > 0 && (
-            <ul className="grid gap-1">
-              {current.evidence.slice(0, 6).map((e, i) => (
-                <li key={i} className="text-xs">
-                  <mark className="bg-evidence px-1 text-inherit">{e.match}</mark> → {e.capabilityName} ({e.brand}){e.strength === "weak" ? " · short abbreviation, may mean something else" : ""}
-                  <span className="block font-serif text-ink-2">{e.snippet}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        )}
 
         <div className="grid gap-3">
           <label className="grid gap-1 text-sm">
@@ -220,23 +248,23 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
           </label>
           <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Your label">
             {CHOICES.map((c) => {
+              // No button shows the suggestion: it must not steer the choice.
               const saved = isDone(current) && current.label === c.value;
-              const suggested = current.suggestedLabel === c.value;
               return (
                 <button key={c.value} type="button" disabled={pending} onClick={() => save(c.value)} aria-pressed={saved}
-                  className={`grid min-h-20 gap-0.5 rounded-[6px] border-2 px-4 py-3 text-left disabled:opacity-60 ${saved ? c.active : `bg-surface ${c.tone}`} ${suggested && !saved ? "border-dashed" : ""}`}>
+                  className={`grid min-h-20 gap-0.5 rounded-[6px] border-2 px-4 py-3 text-left disabled:opacity-60 ${saved ? c.active : `bg-surface ${c.tone}`}`}>
                   <span className="flex items-center justify-between gap-2 text-base font-semibold">
                     {c.label}
                     <kbd className={`rounded border px-1.5 text-xs ${saved ? "border-white/60" : "border-line"}`}>{c.key}</kbd>
                   </span>
-                  <span className={`text-xs ${saved ? "text-white/90" : "text-ink-2"}`}>{saved ? "Saved ✓" : suggested ? "Suggested · not saved yet" : c.help}</span>
+                  <span className={`text-xs ${saved ? "text-white/90" : "text-ink-2"}`}>{saved ? "Saved ✓" : c.help}</span>
                 </button>
               );
             })}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <p role="status" aria-live="polite" className={message?.tone === "error" ? "text-danger" : "text-teal-text"}>
-              {pending ? "Saving…" : message?.text ?? (isDone(current) ? `Labelled by ${current.labeler ?? "unknown"}: ${LABEL_WORDS[current.label!]}${current.reviewStatus === "CHANGED" ? " (changed from the suggestion)" : " (same as the suggestion)"}.` : "Not labelled yet.")}
+              {pending ? "Saving…" : message?.text ?? (isDone(current) ? `Labelled by ${current.labeler ?? "unknown"}: ${LABEL_WORDS[current.label!]}${current.reviewStatus === "CHANGED" && current.firstLabel ? ` (changed from your first choice, ${LABEL_WORDS[current.firstLabel]})` : " (your first choice)"}.` : current.textChanged ? "Text changed: please check again." : "Not labelled yet.")}
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={() => go(-1)} disabled={pos === 0} className="rounded-[4px] border border-line px-3 py-1.5 disabled:opacity-40">Previous</button>

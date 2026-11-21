@@ -9,7 +9,7 @@ import { CATALOG } from "@/lib/catalog";
 import { db } from "@/lib/db/client";
 import { embedTexts, EMBEDDING_MODEL, NotRunError } from "@/lib/evaluation/embeddings";
 import { catalogEmbeddingText } from "@/lib/evaluation/methods";
-import { currentDatasetVersion } from "@/lib/evaluation/runner";
+import { currentDatasetVersion, isTestDataset } from "@/lib/evaluation/runner";
 
 async function main() {
   const config = getAiConfig();
@@ -19,7 +19,7 @@ async function main() {
     where: { datasetVersion: version },
     include: { tender: { select: { title: true, description: true, analysisText: true, dataCategory: true } } },
   });
-  const notices = labels.filter((l) => version !== "v1" || l.tender.dataCategory === "REAL_PUBLIC");
+  const notices = labels.filter((l) => isTestDataset(version) || l.tender.dataCategory === "REAL_PUBLIC");
   const texts = [
     ...CATALOG.map(catalogEmbeddingText),
     ...notices.map((l) => (l.tender.analysisText.trim() ? l.tender.analysisText : `${l.tender.title}\n${l.tender.description}`)),

@@ -31,9 +31,10 @@ Unsure is fine. Unsure labels are **left out** of every metric and counted separ
 - **Works contracts.** A new stormwater tank, CSO structure or flood wall often *includes* a throttle, flap or stoplogs. Choose *Worth reviewing* only when the text names or clearly implies such a component; otherwise choose *Unsure*.
 - **Language.** Notices are in German, Dutch, French or English. Use a translator if needed; do not label from the title alone.
 
-## The assistant suggestion
+## The word-based hint (assistant suggestion)
 
-Each notice shows an **assistant suggestion**. It is **not** the AI under test. It is built by a simple,
+**Decide first; the word-based hint appears after you choose.** Each notice has an **assistant suggestion**, but it
+is hidden (also its highlighted words) until you have saved a first label for that notice. It is **not** the AI under test. It is built by a simple,
 transparent procedure (`src/lib/evaluation/suggest.ts`, version `rubric-terms-v1`) from the notice text and the
 capability list only:
 
@@ -43,18 +44,23 @@ capability list only:
 4. Only general field words (wastewater, sewer, flood protection …) → suggest **Not relevant**, or **Unsure** when the text is shorter than 400 characters.
 5. Nothing found → suggest **Not relevant**.
 
-The suggestion never reads the LLM analysis (a unit test checks this). It is preselected visually, but **nothing is
-saved until you click**. Your saved label gets `reviewStatus = CONFIRMED` (same as the suggestion) or `CHANGED`.
-Only CONFIRMED and CHANGED labels count in the metrics.
+The suggestion never reads the LLM analysis (a unit test checks this). It is not sent to the browser before your
+first label, and no button is preselected or styled by it. Your first label is stored for good (`firstLabel`).
+After the hint appears you may change your label: `reviewStatus` is then **CHANGED** (different from your own first
+label) or **CONFIRMED** (same as your first label). Only CONFIRMED and CHANGED labels count in the metrics.
 
-Because the suggestion uses the same catalog words as the keyword search, blindly agreeing would make keyword
-search look better than it is. Read the notice before you click.
+Because the suggestion uses the same catalog words as the keyword search, agreeing with it blindly would make keyword
+search look better than it is. That is why your first label is blind and kept.
+
+A label belongs to the notice text it was given on (`labeledContentHash`). If a new TED import changes the text,
+the page shows **"Text changed: please check again"** and the label does not count until you choose again.
 
 ## How to label
 
 1. Start the app (`npm run dev -- --port 3196`) and open `/evaluation/labels`.
 2. Enter your name (saved in your browser).
-3. For each notice: read the text, check the highlighted words, write a note if useful, then click
-   **Worth reviewing** (key `1`), **Not relevant** (`2`) or **Unsure** (`3`). `n` / `p` move to the next / previous notice.
-4. You can change a label at any time by clicking another button.
+3. For each notice: read the text, write a note if useful, then click **Worth reviewing** (key `1`),
+   **Not relevant** (`2`) or **Unsure** (`3`). The card stays open and now shows the word-based hint with its
+   highlighted words. `n` / `p` move to the next / previous notice.
+4. You can change a label at any time by clicking another button. Your first label is kept.
 5. The AI and keyword predictions are hidden on purpose while you label, so they cannot anchor you.

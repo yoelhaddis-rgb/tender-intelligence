@@ -20,8 +20,10 @@ labelling rubric (<code>docs/labelling-rubric.md</code>):
           <strong> Not relevant</strong> = no such item. <strong>Unsure</strong> = you cannot tell from the notice.
         </p>
         <p className="rounded-[6px] border border-mint-line bg-mint px-3 py-2 text-sm">
-          The AI result and the keyword result are hidden on this page, so they cannot influence you. The assistant suggestion below each notice only
-          uses words from the capability list. Nothing is saved until you click a button. Only your saved labels are used for the results.
+          The AI result and the keyword result are hidden on this page, so they cannot influence you.{" "}
+          <strong>Decide first; the word-based hint appears after you choose.</strong> Your first choice is saved and kept. After that you see a hint
+          built only from words on the capability list, and you may change your label. Nothing is saved until you click a button. Only your saved
+          labels are used for the results.
         </p>
         {testData && (
           <p className="rounded-[6px] border border-amber-text bg-amber-bg px-3 py-2 text-sm font-semibold text-amber-text">

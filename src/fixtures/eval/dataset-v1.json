@@ -370,5 +370,6 @@
       "SYN-009",
       "SYN-010"
     ]
-  }
+  },
+  "recordsFile": "dataset-v1-records.json"
 }

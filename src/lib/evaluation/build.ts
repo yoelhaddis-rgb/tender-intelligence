@@ -13,6 +13,8 @@ export type DatasetDefinition = {
   quotas: Record<Stratum, number>;
   items: DatasetItem[];
   syntheticSanityCheck: { note: string; sourceIds: string[] };
+  /** File with the exact input records (normalised fields + raw TED JSON), e.g. dataset-v1-records.json. */
+  recordsFile?: string;
 };
 
 type TenderText = { id: string; title: string; analysisText: string; description: string };

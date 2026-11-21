@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Confusion, HeadlineCard, pct, ProgressBlock, RatioCell } from "@/components/evaluation/ReportParts";
-import { getEvaluationData, type RunView } from "@/lib/evaluation/queries";
-import { MIN_CONFIRMED_LABELS, type RunMetrics } from "@/lib/evaluation/run-types";
+import { getEvaluationData } from "@/lib/evaluation/queries";
+import type { RunView } from "@/lib/evaluation/report";
+import { isComparable, MIN_CONFIRMED_LABELS, type CostBlock, type RunMetrics } from "@/lib/evaluation/run-types";
 import { VARIANTS } from "@/lib/evaluation/methods";
 import { formatDateTime } from "@/lib/tenders/format";
 
@@ -34,6 +35,14 @@ function ComparisonTable({ runs }: { runs: RunView[] }) {
         <tbody>
           {runs.map((r) => {
             if (r.metrics.notRun) return <tr key={r.id}><td>{r.config.name}</td><td colSpan={5}>Not run: {r.metrics.reason}</td></tr>;
+            if (r.metrics.incomplete) {
+              return (
+                <tr key={r.id} data-testid="incomplete-row">
+                  <td>{r.config.name}</td>
+                  <td colSpan={5}><strong>Incomplete: {r.metrics.missing} of {r.metrics.scorable} predictions missing.</strong> Not comparable, so no numbers.</td>
+                </tr>
+              );
+            }
             const m = r.metrics as RunMetrics;
             return (
               <tr key={r.id}>
@@ -45,7 +54,7 @@ function ComparisonTable({ runs }: { runs: RunView[] }) {
                 <td><RatioCell r={m.precision} /></td>
                 <td>{m.f1.value === null ? <span title={m.f1.reason}>Not defined</span> : <strong>{pct(m.f1.value)}</strong>}</td>
                 <td>{m.n}</td>
-                <td className="text-xs">{m.excludedUnsure} unsure{m.excludedNoPrediction ? `, ${m.excludedNoPrediction} no prediction` : ""}{m.excludedUnconfirmed ? `, ${m.excludedUnconfirmed} not labelled` : ""}</td>
+                <td className="text-xs">{m.excludedUnsure} unsure{m.excludedUnconfirmed ? `, ${m.excludedUnconfirmed} not labelled` : ""}{m.excludedTextChanged ? `, ${m.excludedTextChanged} text changed` : ""}</td>
               </tr>
             );
           })}
@@ -55,12 +64,24 @@ function ComparisonTable({ runs }: { runs: RunView[] }) {
   );
 }
 
+function CostRow({ name, cost, testId }: { name: string; cost: CostBlock; testId?: string }) {
+  return (
+    <tr className="align-top" data-testid={testId}>
+      <td>{name}</td>
+      <td>{cost.inputTokens ?? "Not reported"} / {cost.outputTokens ?? "–"}</td>
+      <td>{eur(cost.actualEur)}</td>
+      <td>{eur(cost.paidEquivalentEur)}</td>
+      <td>{seconds(cost.timeMs)}</td>
+      <td className="text-xs">{cost.note}</td>
+    </tr>
+  );
+}
+
 export default async function EvaluationPage() {
   const data = await getEvaluationData();
-  const hasResults = data.test.length > 0;
+  const snapshot = data.snapshot;
   const primary = data.test.filter((r) => r.config.primary);
-  const ran = data.test.filter((r) => !r.metrics.notRun);
-  const lastRun = data.test.reduce<Date | null>((d, r) => (!d || r.startedAt > d ? r.startedAt : d), null);
+  const ran = data.test.filter((r) => isComparable(r.metrics));
 
   return (
     <article className="report" style={{ maxWidth: "68rem" }}>
@@ -83,19 +104,23 @@ export default async function EvaluationPage() {
         <p><Link href="/evaluation/labels">Open the labelling page</Link></p>
       </section>
 
-      {!hasResults ? (
+      {!snapshot || data.test.length === 0 ? (
         <section aria-labelledby="empty-h" data-testid="eval-empty">
           <h2 id="empty-h">No results yet. Label the dataset first.</h2>
           <p>
-            Results appear only after a real run on labels that a person confirmed. Label at least {MIN_CONFIRMED_LABELS} TEST and {MIN_CONFIRMED_LABELS} DEV
-            notices (Unsure does not count), then run <code>npm run eval:run -- --split TEST --method all</code>.
+            Results appear only after a complete run on labels that a person saved. Label at least {MIN_CONFIRMED_LABELS} TEST and {MIN_CONFIRMED_LABELS} DEV
+            notices (Unsure does not count), then run <code>npm run eval:run</code>.
           </p>
         </section>
       ) : (
         <>
           <section aria-labelledby="headline-h">
             <h2 id="headline-h">Results on the TEST split</h2>
-            <p className="text-sm text-ink-2">Last run {formatDateTime(lastRun)}. Only notices with a confirmed label count; Unsure is left out.</p>
+            <p className="text-sm text-ink-2" data-testid="snapshot-info">
+              Snapshot {snapshot.id.slice(-8)} from {formatDateTime(snapshot.startedAt)} (dataset {snapshot.config.datasetVersion}, {snapshot.countedLabels} labels
+              frozen and used). All methods below use exactly these labels. Labels saved after this run are not in these numbers until the next
+              <code> npm run eval:run</code>. Unsure, and labels whose notice text changed, are left out.
+            </p>
             <div className="report-grid">{primary.map((r) => <HeadlineCard key={r.id} run={r} />)}</div>
           </section>
 
@@ -117,7 +142,10 @@ export default async function EvaluationPage() {
 
           <section aria-labelledby="err-h">
             <h2 id="err-h">Error analysis (TEST)</h2>
-            <p className="text-sm">Every notice that at least one method got wrong. Missed relevant notices come first.</p>
+            <p className="text-sm">
+              Every notice that at least one method got wrong, with the label, note and predictions saved in the snapshot. Missed relevant notices
+              come first. Methods with missing predictions are not in this table.
+            </p>
             {data.errors.length === 0 ? <p>No errors on the labelled TEST notices.</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" data-testid="error-table">
@@ -150,23 +178,24 @@ export default async function EvaluationPage() {
           </section>
 
           <section aria-labelledby="cost-h">
-            <h2 id="cost-h">Cost and time per method (TEST notices)</h2>
+            <h2 id="cost-h">Cost and time per method (scoring the TEST notices)</h2>
+            <p className="text-sm">
+              Scoring cost is what it takes to judge the TEST notices. One-off setup work (for semantic search: the catalog and DEV embeddings used to
+              choose the threshold) is shown on its own row and is not part of the scoring cost.
+            </p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr><th>Method</th><th>Tokens in / out</th><th>Actual cost</th><th>Paid-tier equivalent</th><th>Time</th><th>How measured</th></tr></thead>
                 <tbody>
-                  {data.test.filter((r) => r.config.primary).map((r) => r.metrics.notRun ? (
-                    <tr key={r.id}><td>{r.config.name}</td><td colSpan={5}>Not run</td></tr>
-                  ) : (
-                    <tr key={r.id} className="align-top">
-                      <td>{r.config.name}</td>
-                      <td>{(r.metrics as RunMetrics).cost.inputTokens ?? "Not reported"} / {(r.metrics as RunMetrics).cost.outputTokens ?? "–"}</td>
-                      <td>{eur((r.metrics as RunMetrics).cost.actualEur)}</td>
-                      <td>{eur((r.metrics as RunMetrics).cost.paidEquivalentEur)}</td>
-                      <td>{seconds((r.metrics as RunMetrics).cost.timeMs)}</td>
-                      <td className="text-xs">{(r.metrics as RunMetrics).cost.note}</td>
-                    </tr>
-                  ))}
+                  {primary.flatMap((r) => {
+                    if (r.metrics.notRun) return [<tr key={r.id}><td>{r.config.name}</td><td colSpan={5}>Not run</td></tr>];
+                    const cost = (r.metrics as RunMetrics).cost;
+                    const rows = [<CostRow key={r.id} name={`${r.config.name}: scoring`} cost={cost} />];
+                    if (cost.setup) {
+                      rows.push(<CostRow key={`${r.id}-setup`} testId="setup-cost" name={`${r.config.name}: one-off setup`} cost={{ ...cost.setup, note: `${cost.setup.what} ${cost.setup.note}` }} />);
+                    }
+                    return rows;
+                  })}
                 </tbody>
               </table>
             </div>
@@ -190,7 +219,7 @@ export default async function EvaluationPage() {
           <li><strong>Student labels, not Wilo.</strong> The labels come from one student using a public capability list, not from Wilo sales engineers.</li>
           <li><strong>One labeler.</strong> There is no second opinion, so we cannot measure how much two people agree.</li>
           <li><strong>Short TED texts.</strong> Notices are often short summaries. The real tender documents (PDFs) were not read by anyone, human or machine.</li>
-          <li><strong>Suggestions can anchor.</strong> The label suggestions use the same catalog words as the keyword search. If a person only clicks “agree”, keyword search looks better than it is.</li>
+          <li><strong>Hints can anchor.</strong> The word-based hint uses the same catalog words as the keyword search. It is hidden until the person saves a first (blind) label, and that first label is kept. A person can still change the label after seeing the hint.</li>
         </ul>
         <p className="text-sm">Method details: <code>EVALUATION.md</code> and <code>docs/labelling-rubric.md</code> in the project.</p>
       </section>

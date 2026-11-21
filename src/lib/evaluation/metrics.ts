@@ -9,6 +9,11 @@
 export const BINARY_LABELS = ["WORTH_REVIEWING", "NOT_RELEVANT"] as const;
 export const HUMAN_LABELS = ["WORTH_REVIEWING", "NOT_RELEVANT", "UNSURE"] as const;
 export const CONFIRMED_STATUSES = ["CONFIRMED", "CHANGED"] as const;
+/**
+ * Effective status of a saved label whose notice text changed after it was labelled
+ * (EvalLabel.labeledContentHash differs from Tender.contentHash). It never counts until a person checks it again.
+ */
+export const TEXT_CHANGED = "TEXT_CHANGED";
 
 export type BinaryLabel = (typeof BINARY_LABELS)[number];
 export type HumanLabel = (typeof HUMAN_LABELS)[number];
@@ -17,7 +22,7 @@ export type ScoredItem = {
   tenderId: string;
   /** Human label; null when not labelled yet. */
   label: string | null;
-  /** "SUGGESTED" | "CONFIRMED" | "CHANGED". Only CONFIRMED and CHANGED count. */
+  /** "SUGGESTED" | "CONFIRMED" | "CHANGED" | "TEXT_CHANGED". Only CONFIRMED and CHANGED count. */
   reviewStatus: string;
   /** Method prediction; null when the method has no prediction for this item (for example not analysed). */
   predicted: BinaryLabel | null;
@@ -47,6 +52,8 @@ export type Metrics = {
   excludedUnsure: number;
   /** Items without a confirmed human label yet. */
   excludedUnconfirmed: number;
+  /** Items whose notice text changed after labelling; they need a new check first. */
+  excludedTextChanged: number;
   /** Items with a confirmed label but no prediction from this method. */
   excludedNoPrediction: number;
   precision: Ratio;
@@ -93,11 +100,15 @@ export function ratio(numerator: number, denominator: number, reasonIfEmpty: str
 
 export function computeMetrics(items: readonly ScoredItem[]): Metrics {
   let tp = 0, tn = 0, fp = 0, fn = 0;
-  let excludedUnsure = 0, excludedUnconfirmed = 0, excludedNoPrediction = 0;
+  let excludedUnsure = 0, excludedUnconfirmed = 0, excludedNoPrediction = 0, excludedTextChanged = 0;
   const missedTenderIds: string[] = [];
   const falsePositiveTenderIds: string[] = [];
 
   for (const item of items) {
+    if (item.reviewStatus === TEXT_CHANGED) {
+      excludedTextChanged++;
+      continue;
+    }
     if (!isConfirmed(item.reviewStatus) || item.label === null) {
       excludedUnconfirmed++;
       continue;
@@ -139,13 +150,18 @@ export function computeMetrics(items: readonly ScoredItem[]): Metrics {
 
   return {
     tp, tn, fp, fn, n,
-    excludedUnsure, excludedUnconfirmed, excludedNoPrediction,
+    excludedUnsure, excludedUnconfirmed, excludedNoPrediction, excludedTextChanged,
     precision, recall, f1,
     relevantTotal: tp + fn,
     mustRead,
     missedTenderIds,
     falsePositiveTenderIds,
   };
+}
+
+/** True when the item has a confirmed binary label, so a method MUST have a prediction for it. */
+export function isScorable(i: Pick<ScoredItem, "label" | "reviewStatus">): boolean {
+  return isConfirmed(i.reviewStatus) && isBinary(i.label);
 }
 
 /** Count of confirmed binary labels (the ones that can be scored). */

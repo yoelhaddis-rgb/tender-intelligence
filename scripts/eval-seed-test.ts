@@ -1,20 +1,23 @@
 /**
  * TEST DATA for the end-to-end tests of the evaluation pages. Never use it for results.
  *   npm run eval:seed-test -- --setup        -> 24 fake "E2E TEST" notices + unlabelled EvalLabel rows (dataset "e2e-test")
- *   npm run eval:seed-test -- --confirm-all  -> give every test notice a fake CONFIRMED/CHANGED label
- *   npm run eval:seed-test -- --cleanup      -> remove all test notices, labels and runs again
- * Refuses to run unless DATABASE_URL points to the e2e database.
+ *   npm run eval:seed-test -- --confirm-all  -> give every test notice a fake blind first label
+ *   npm run eval:seed-test -- --cleanup      -> remove all test notices, labels, snapshots and runs again
+ * Refuses to run unless EVAL_TEST_MODE=1 AND DATABASE_URL ends in "e2e.db".
  */
 import "dotenv/config";
 import { createHash } from "node:crypto";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { CATALOG } from "../src/lib/catalog";
-import { suggestionFields } from "../src/lib/evaluation/build";
-import { reviewStatusFor } from "../src/lib/evaluation/schema";
+import { suggestionFields, type DatasetDefinition } from "../src/lib/evaluation/build";
+import { datasetFile, TEST_DATASET_DIR } from "../src/lib/evaluation/definition";
+import { TEST_DATASET } from "../src/lib/evaluation/run-types";
 import { suggestLabel } from "../src/lib/evaluation/suggest";
+import { testSeedAllowed } from "../src/lib/evaluation/test-guard";
 
-export const TEST_DATASET = "e2e-test";
 const SOURCE = "E2E_TEST";
 
 /** Made-up notices with the label a fake labeler gives them. NOT real tenders. */
@@ -34,17 +37,21 @@ const TEMPLATES: { title: string; text: string; label: "WORTH_REVIEWING" | "NOT_
 ];
 
 function guard() {
-  const url = process.env.DATABASE_URL ?? "";
-  if (!/e2e/.test(url)) {
-    console.error(`Refused: DATABASE_URL (${url || "not set"}) is not the e2e database. Test data must never enter the real dataset.`);
+  const verdict = testSeedAllowed(process.env);
+  if (!verdict.ok) {
+    console.error(`Refused: ${verdict.reason} Test data must never enter the real dataset.`);
     process.exit(2);
   }
 }
 
+const DEF_FILE = datasetFile(TEST_DATASET, TEST_DATASET_DIR);
+
 async function cleanup(db: PrismaClient) {
+  await db.evalSnapshot.deleteMany({ where: { datasetVersion: TEST_DATASET } });
   await db.evalRun.deleteMany({ where: { datasetVersion: TEST_DATASET } });
   await db.evalLabel.deleteMany({ where: { datasetVersion: TEST_DATASET } });
   await db.tender.deleteMany({ where: { source: SOURCE } });
+  rmSync(DEF_FILE, { force: true });
 }
 
 async function main() {
@@ -59,13 +66,15 @@ async function main() {
     }
     if (mode === "--setup") {
       await cleanup(db);
+      const items: DatasetDefinition["items"] = [];
       for (const split of ["DEV", "TEST"] as const) {
         for (const [i, t] of TEMPLATES.entries()) {
           const title = `E2E TEST ${split} ${String(i + 1).padStart(2, "0")} – ${t.title}`;
           const analysisText = `${title}\n\n${t.text}`;
+          const sourceId = `E2E-${split}-${i + 1}`;
           const tender = await db.tender.create({
             data: {
-              source: SOURCE, sourceId: `E2E-${split}-${i + 1}`, dataCategory: "SYNTHETIC", title, description: t.text,
+              source: SOURCE, sourceId, dataCategory: "SYNTHETIC", title, description: t.text,
               buyerName: "E2E test buyer (fake)", buyerCountry: "DE", cpvCodes: JSON.stringify(["45232400"]), noticeType: "Test data",
               language: "de", analysisText, contentHash: createHash("sha256").update(analysisText).digest("hex"),
               rawJson: JSON.stringify({ testData: true }),
@@ -73,19 +82,32 @@ async function main() {
           });
           const s = suggestLabel({ title, text: analysisText }, CATALOG);
           await db.evalLabel.create({ data: { tenderId: tender.id, split, datasetVersion: TEST_DATASET, ...suggestionFields(s) } });
+          items.push({ publicationNumber: sourceId, title, split, stratum: "AMBIGUOUS", reason: "Fake e2e test notice" });
         }
       }
+      const def: DatasetDefinition = {
+        datasetVersion: TEST_DATASET, createdAt: new Date().toISOString(), seed: "e2e", sampling: "Fake test data.", biasWarning: "Fake test data.",
+        pool: { description: "Fake test data.", size: items.length, strata: { LIKELY_RELEVANT: 0, CLEARLY_IRRELEVANT_LOOKING: 0, AMBIGUOUS: items.length } },
+        quotas: { LIKELY_RELEVANT: 0, CLEARLY_IRRELEVANT_LOOKING: 0, AMBIGUOUS: items.length },
+        items, syntheticSanityCheck: { note: "Fake test data.", sourceIds: [] },
+      };
+      mkdirSync(path.dirname(DEF_FILE), { recursive: true });
+      writeFileSync(DEF_FILE, JSON.stringify(def, null, 2));
       console.log(`Created ${TEMPLATES.length * 2} e2e test notices (dataset ${TEST_DATASET}).`);
       return;
     }
     if (mode === "--confirm-all") {
       const rows = await db.evalLabel.findMany({ where: { datasetVersion: TEST_DATASET }, include: { tender: true } });
+      const now = new Date();
       for (const r of rows) {
         const i = Number(r.tender.sourceId.split("-").pop()) - 1;
         const label = TEMPLATES[i].label;
         await db.evalLabel.update({
           where: { id: r.id },
-          data: { label, labeler: "E2E test (fake)", labeledAt: new Date(), reviewStatus: reviewStatusFor(label, r.suggestedLabel), note: "Fake test label." },
+          data: {
+            label, firstLabel: label, firstLabeledAt: now, labeledAt: now, reviewStatus: "CONFIRMED",
+            labeledContentHash: r.tender.contentHash, labeler: "E2E test (fake)", note: "Fake test label.",
+          },
         });
       }
       console.log(`Gave ${rows.length} test notices a fake confirmed label.`);

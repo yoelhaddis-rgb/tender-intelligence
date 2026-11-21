@@ -1,5 +1,6 @@
 import type { Ratio } from "@/lib/evaluation/metrics";
-import type { Progress, RunView } from "@/lib/evaluation/queries";
+import type { Progress } from "@/lib/evaluation/queries";
+import type { RunView } from "@/lib/evaluation/report";
 import type { RunMetrics } from "@/lib/evaluation/run-types";
 
 export function pct(v: number | null | undefined, digits = 0): string {
@@ -23,6 +24,7 @@ export function ProgressBlock({ progress }: { progress: Progress }) {
       <p className="text-sm">
         <strong>{progress.labelled} of {progress.total} labelled</strong> · {progress.scorable} count in the results · {progress.unsure} unsure
         {" "}· TEST {progress.perSplit.TEST.scorable} of {progress.perSplit.TEST.total} · DEV {progress.perSplit.DEV.scorable} of {progress.perSplit.DEV.total}
+        {progress.textChanged > 0 ? <> · <strong className="text-orange">{progress.textChanged} text changed, please check again</strong></> : null}
       </p>
       <div className="h-2 overflow-hidden rounded-full bg-grey-bg" role="progressbar" aria-label="Labelled notices" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.labelled}>
         <div className="h-full bg-teal" style={{ width: `${pctDone}%` }} />
@@ -38,6 +40,17 @@ export function HeadlineCard({ run }: { run: RunView }) {
       <div className="grid content-start gap-2 rounded-[6px] border border-dashed border-ink-3 bg-surface p-4" data-testid="headline-card">
         <h3 className="font-semibold">{name}</h3>
         <p className="text-sm"><strong>Not run:</strong> {run.metrics.reason}</p>
+      </div>
+    );
+  }
+  if (run.metrics.incomplete) {
+    return (
+      <div className="grid content-start gap-2 rounded-[6px] border border-dashed border-orange bg-surface p-4" data-testid="headline-card">
+        <h3 className="font-semibold">{name}</h3>
+        <p className="text-sm">
+          <strong>Incomplete: {run.metrics.missing} of {run.metrics.scorable} predictions missing.</strong> No numbers are shown, because
+          they would not be comparable with the other methods.
+        </p>
       </div>
     );
   }
@@ -61,7 +74,7 @@ export function HeadlineCard({ run }: { run: RunView }) {
 }
 
 export function Confusion({ run }: { run: RunView }) {
-  if (run.metrics.notRun) return null;
+  if (run.metrics.notRun || run.metrics.incomplete) return null;
   const m = run.metrics as RunMetrics;
   const cell = "rounded-[4px] p-2 text-center";
   return (
