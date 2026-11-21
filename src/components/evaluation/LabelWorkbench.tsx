@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { saveEvalLabel } from "@/lib/evaluation/actions";
 import type { LabelItem } from "@/lib/evaluation/queries";
 import { LABEL_NOTE_MAX, LABELER_MAX } from "@/lib/evaluation/schema";
+import { provenance } from "@/lib/translation/provenance";
 import { termRegex } from "@/lib/matching/keyword";
 
 type Choice = "WORTH_REVIEWING" | "NOT_RELEVANT" | "UNSURE";
@@ -45,6 +46,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
   const current = items[order[pos] ?? 0];
   const [labeler, setLabeler] = useState("Yoel");
   const [note, setNote] = useState(current?.note ?? "");
+  const [original, setOriginal] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [clamped, setClamped] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
@@ -70,12 +72,13 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNote(current?.note ?? "");
     setExpanded(false);
+    setOriginal(false);
   }, [current?.tenderId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => {
     const el = textRef.current;
     if (el) setClamped(el.scrollHeight > el.clientHeight + 2);
-  }, [current?.tenderId, expanded]);
+  }, [current?.tenderId, expanded, original]);
 
   const go = useCallback((delta: number) => {
     setMessage(null);
@@ -92,7 +95,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
     }
     startTransition(async () => {
       const first = current.firstLabel === null;
-      const result = await saveEvalLabel({ revision: current.revision, contentHash: current.contentHash, tenderId: current.tenderId, datasetVersion: current.datasetVersion, label, labeler: name, note });
+      const result = await saveEvalLabel({ englishDigest: current.englishDigest, readOriginal: original, revision: current.revision, contentHash: current.contentHash, tenderId: current.tenderId, datasetVersion: current.datasetVersion, label, labeler: name, note });
       if (!result.ok) {
         setMessage({ tone: "error", text: result.message });
         return;
@@ -106,7 +109,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
           : `Saved: ${LABEL_WORDS[label]}.`,
       });
     });
-  }, [current, labeler, note, pending]);
+  }, [current, labeler, note, pending, original]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -133,8 +136,9 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
   // Before the first label is saved there is no suggestion in the browser, so nothing can be highlighted.
   const suggestion = current.suggestion;
   const terms = suggestion ? suggestion.evidence.map((e) => e.term) : [];
-  const parts = highlight(current.text, terms);
-  const titleParts = highlight(current.title, terms);
+  const view = original ? null : current.english;
+  const parts = highlight(view?.description?.text ?? current.text, view?.description ? [] : terms);
+  const titleParts = highlight(view?.title?.text ?? current.title, view?.title ? [] : terms);
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   return (
@@ -182,6 +186,10 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
             Notice {pos + 1} of {total} · {current.split} split · {current.synthetic ? "Test data (not a real notice)" : `TED ${current.publicationNumber}`}
             {current.sourceUrl ? <> · <a className="text-teal-text underline" href={current.sourceUrl} target="_blank" rel="noreferrer">Open on TED</a></> : null}
           </p>
+          {current.english && <button type="button" className="justify-self-start text-sm text-teal-text underline" onClick={() => setOriginal(!original)}>
+            {original ? "Show English" : "Show original text"}
+          </button>}
+          <p className="text-xs text-ink-2">Title · {provenance(view?.title ?? null)}</p>
           <h2 id="notice-title" className="text-lg font-semibold leading-snug">
             {titleParts.map((p, i) => p.hit ? <mark key={i} className="bg-evidence text-inherit">{p.text}</mark> : <Fragment key={i}>{p.text}</Fragment>)}
           </h2>
@@ -199,6 +207,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
         )}
 
         <div>
+          <p className="text-xs text-ink-2">Description · {provenance(view?.description ?? null)}</p>
           <div ref={textRef} className={`whitespace-pre-line font-serif text-[15px] leading-7 text-ink ${expanded ? "max-h-[32rem] overflow-y-auto" : "line-clamp-[12]"}`} data-testid="notice-text">
             {parts.map((p, i) => p.hit ? <mark key={i} className="bg-[linear-gradient(transparent_50%,var(--evidence)_50%)] bg-transparent text-inherit">{p.text}</mark> : <Fragment key={i}>{p.text}</Fragment>)}
           </div>

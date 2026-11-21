@@ -1,4 +1,5 @@
 import "server-only";
+import { englishFor, type English } from "@/lib/translation/english";
 import { PROMPT_VERSION } from "@/lib/ai/prompt";
 import { db } from "@/lib/db/client";
 import type { TenderFilters } from "./filters";
@@ -165,6 +166,7 @@ export async function getDashboard(filters: TenderFilters): Promise<Dashboard> {
 }
 
 export type TenderDetail = {
+  english: English | null;
   id: string;
   source: string;
   sourceId: string;
@@ -199,6 +201,7 @@ export async function getTenderDetail(id: string): Promise<TenderDetail | null> 
   const tender = await db.tender.findUnique({
     where: { id },
     include: {
+      translations: true,
       analyses: { where: { method: "LLM", status: "OK" }, orderBy: { createdAt: "desc" }, take: 1 },
       decisions: { orderBy: { createdAt: "desc" } },
     },
@@ -212,6 +215,7 @@ export async function getTenderDetail(id: string): Promise<TenderDetail | null> 
     output.matches = output.matches.map((match) => ({ ...match, evidenceVerified: false }));
   }
   return {
+    english: englishFor(tender),
     id: tender.id,
     source: tender.source,
     sourceId: tender.sourceId,

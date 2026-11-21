@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { provenance } from "@/lib/translation/provenance";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AssessmentPanel } from "@/components/AssessmentPanel";
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const tender = await getTenderDetail(id);
-  return { title: tender ? `${tender.title} · Tender Intelligence` : "Tender not found" };
+  return { title: tender ? `${tender.english?.title?.text ?? tender.title} · Tender Intelligence` : "Tender not found" };
 }
 
 function Meta({ label, children }: { label: string; children: React.ReactNode }) {
@@ -29,11 +30,13 @@ function Meta({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-export default async function TenderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TenderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ text?: string }> }) {
   const { id } = await params;
   const tender = await getTenderDetail(id);
   if (!tender) notFound();
 
+  const original = (await searchParams).text === "original";
+  const view = original ? null : tender.english;
   const output = tender.analysis?.output ?? null;
   const quotes = (output?.matches ?? []).flatMap((match, index) =>
     match.evidenceVerified ? [{ id: index + 1, quote: match.evidenceQuote }] : []
@@ -55,13 +58,17 @@ export default async function TenderDetailPage({ params }: { params: Promise<{ i
           </li>
           <li aria-hidden="true">/</li>
           <li aria-current="page" className="max-w-[60ch] truncate">
-            {tender.title}
+            {view?.title?.text ?? tender.title}
           </li>
         </ol>
       </nav>
 
       <header>
-        <h1 className="max-w-4xl text-2xl font-semibold leading-snug">{tender.title}</h1>
+        {tender.english && <Link scroll={false} className="text-sm font-semibold text-teal-text underline" href={original ? `/tenders/${id}` : `/tenders/${id}?text=original`}>
+          {original ? "Show English" : "Show original text"}
+        </Link>}
+        <p className="text-xs text-ink-2">Title · {provenance(view?.title ?? null)}</p>
+        <h1 className="max-w-4xl text-2xl font-semibold leading-snug">{view?.title?.text ?? tender.title}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <PriorityPill priority={tender.analysis?.priority} />
           {tender.analysis?.opportunityType ? (
@@ -103,15 +110,15 @@ export default async function TenderDetailPage({ params }: { params: Promise<{ i
         <section aria-labelledby="notice-heading" className="rounded-card border border-line bg-surface p-5">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="notice-heading" className="text-lg font-semibold">
-              Original notice
+              {view?.description ? provenance(view.description) : "Original notice"}
             </h2>
             {tender.isSynthetic ? <SyntheticTag /> : null}
           </div>
           <p className="mt-1 text-xs text-ink-2">
-            Highlighted text is the evidence the AI points to. The numbers match the list on the right.
+            {view?.description ? "Open the original text to check numbered evidence." : "Highlighted text is the evidence the AI points to. The numbers match the list on the right."}
           </p>
           <div className="mt-4">
-            {tender.description.trim() ? (
+            {view?.description ? <p className="whitespace-pre-line font-serif">{view.description.text}</p> : tender.description.trim() ? (
               <EvidenceText segments={split.segments} />
             ) : (
               <p className="text-sm text-ink-2">This notice has no description text.</p>

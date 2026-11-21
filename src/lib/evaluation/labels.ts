@@ -1,3 +1,4 @@
+import { englishFor, pinnedEnglish, englishDigest } from "@/lib/translation/english";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { loadDefinition } from "./definition";
 import { evalTestMode, isTestDataset, versionNumber } from "./run-types";
@@ -26,7 +27,7 @@ export async function saveLabel(db: PrismaClient, input: LabelInput, now: Date =
   }
   const row = await db.evalLabel.findUnique({
     where: { tenderId_datasetVersion: { tenderId, datasetVersion } },
-    include: { tender: { select: { contentHash: true, sourceId: true } } },
+    include: { tender: { include: { translations: true } } },
   });
   if (!row) return { ok: false, message: "This notice is not in the evaluation dataset. The label was not saved." };
   const first = row.firstLabel === null && row.label === null && row.firstLabelProvenance === null;
@@ -44,12 +45,16 @@ export async function saveLabel(db: PrismaClient, input: LabelInput, now: Date =
   if (member?.contentHash !== input.contentHash || member.split !== row.split) {
     return { ok: false, message: "The notice differs from the fixed dataset. Restore the archive or select a new dataset version." };
   }
+  const english = first ? englishFor(row.tender) : pinnedEnglish(row.firstEnglish);
+  if ((input.englishDigest ?? null) !== englishDigest(english)) {
+    return { ok: false, message: "The English wording changed. Reload and read the notice again." };
+  }
   const reviewStatus = reviewStatusFor(label, firstLabel);
   const updated = await db.evalLabel.updateMany({
     where: { id: row.id, revision: input.revision, firstLabel: row.firstLabel, tender: { contentHash: input.contentHash } },
     data: {
       label, labeler, note, labeledAt: now, reviewStatus,
-      ...(first ? { firstLabel, firstLabeledAt: now, firstContentHash: input.contentHash, firstLabelProvenance: "BLIND" }
+      ...(first ? { firstEnglish: english ? JSON.stringify(english) : null, firstReadOriginal: !english || !!input.readOriginal, firstLabel, firstLabeledAt: now, firstContentHash: input.contentHash, firstLabelProvenance: "BLIND" }
         : {}),
       revision: { increment: 1 },
       labelChanges: { increment: row.firstLabelProvenance === "BLIND" && row.label !== label ? 1 : 0 },

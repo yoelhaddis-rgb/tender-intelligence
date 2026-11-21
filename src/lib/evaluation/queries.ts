@@ -1,4 +1,5 @@
 import "server-only";
+import { englishFor, pinnedEnglish, englishDigest, type English } from "@/lib/translation/english";
 import { db } from "@/lib/db/client";
 import { isConfirmed } from "./metrics";
 import { buildErrorRows, inVariantOrder, type ErrorRow, type RunView } from "./report";
@@ -21,6 +22,8 @@ export type Progress = {
 };
 
 export type LabelItem = {
+  english: English | null;
+  englishDigest: string | null;
   readOnlyReason: string | null;
   contentHash: string;
   revision: number;
@@ -90,7 +93,7 @@ function progressOf(rows: ProgressRow[]): Progress {
 async function datasetRows(version: string) {
   const rows = await db.evalLabel.findMany({
     where: { datasetVersion: version },
-    include: { tender: true },
+    include: { tender: { include: { translations: true } } },
     orderBy: { createdAt: "asc" },
   });
   return rows.filter((r) => isTestDataset(version) || r.tender.dataCategory === "REAL_PUBLIC");
@@ -116,7 +119,11 @@ export async function getLabelingData(): Promise<{ datasetVersion: string | null
     progress: progressOf(progressRows(rows)),
     items: rows.map((r) => {
       const revealed = r.firstLabelProvenance === "BLIND" && r.firstContentHash === r.tender.contentHash;
+      const english = r.firstLabel || r.label
+        ? (revealed ? pinnedEnglish(r.firstEnglish) : null)
+        : englishFor(r.tender);
       return {
+        english, englishDigest: englishDigest(english),
         readOnlyReason: r.firstLabelProvenance === "LEGACY_NOT_BLIND"
           ? "The original decision has no verified blind label. Use a new dataset version."
           : isTextChanged(r, r.tender.contentHash) ? "The notice changed. Restore the archived text or label a new dataset version." : null,

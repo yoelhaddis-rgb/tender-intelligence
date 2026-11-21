@@ -96,6 +96,8 @@ export type SnapshotLabel = {
   firstLabel: string | null;
   latestLabel: string | null;
   labelChanges: number;
+  firstEnglish?: string | null;
+  firstReadOriginal?: boolean | null;
   firstContentHash: string | null;
   firstLabelProvenance: string | null;
   /** Effective status at run time (TEXT_CHANGED when the text changed after labelling). */
