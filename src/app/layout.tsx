@@ -38,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="flex min-w-0 flex-1 flex-col">
             {readOnlyDemo() && (
               <p role="note" className="border-b border-amber-text bg-amber-bg px-4 py-2 text-sm text-amber-text md:px-8">
-                <strong>Read-only demo.</strong> Real public TED notices with saved AI results; synthetic examples are marked. Nothing you do here is saved, and no live AI calls are made.
+                <strong>Read-only demo.</strong> Real public TED notices, some with saved AI results. Synthetic examples are marked. Nothing you do here is saved, and no live AI calls are made.
               </p>
             )}
             <main id="main" className="flex-1 px-4 py-6 md:px-8 md:py-8">

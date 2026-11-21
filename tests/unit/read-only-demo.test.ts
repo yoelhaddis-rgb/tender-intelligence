@@ -25,23 +25,35 @@ it.each([
   expect(readOnlyDemo()).toBe(expected);
 });
 
-it("does not save a decision in the read-only demo", async () => {
-  vi.stubEnv("DEMO_READ_ONLY", "1");
+const demoEnvs = [
+  ["VERCEL", "1"],
+  ["DEMO_READ_ONLY", "1"],
+] as const;
+
+it.each(demoEnvs)("does not save a valid decision when %s=%s", async (name, value) => {
+  vi.stubEnv("VERCEL", "");
+  vi.stubEnv("DEMO_READ_ONLY", "");
+  vi.stubEnv(name, value);
   const form = new FormData();
   form.set("tenderId", "abc");
-  form.set("decision", "WORTH_REVIEWING");
+  form.set("decision", "NOT_RELEVANT");
+  form.set("note", "Checked in the demo");
   const state = await saveDecision({ status: "idle", message: "" }, form);
   expect(state).toEqual({ status: "error", message: READ_ONLY_MESSAGE });
   expect(db.reviewDecision.create).not.toHaveBeenCalled();
   expect(db.tender.findUnique).not.toHaveBeenCalled();
 });
 
-it("does not preview or import from TED in the read-only demo", async () => {
-  vi.stubEnv("DEMO_READ_ONLY", "1");
+it.each(demoEnvs)("does not preview or import valid TED settings when %s=%s", async (name, value) => {
+  vi.stubEnv("VERCEL", "");
+  vi.stubEnv("DEMO_READ_ONLY", "");
+  vi.stubEnv(name, value);
   const { previewTedImport, runTedImport } = await import("@/lib/ingestion/ted/import");
   for (const intent of ["preview", "import"]) {
     const form = new FormData();
     form.set("intent", intent);
+    form.append("country", "DEU");
+    form.append("cpv", "45232");
     form.set("days", "30");
     form.set("max", "10");
     const state = await submitImport({ status: "idle" }, form);

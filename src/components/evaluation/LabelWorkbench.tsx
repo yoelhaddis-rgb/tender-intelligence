@@ -44,7 +44,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
   }, [unlabelledFirst]);
   const [pos, setPos] = useState(0);
   const current = items[order[pos] ?? 0];
-  const [labeler, setLabeler] = useState("Yoel");
+  const [labeler, setLabeler] = useState("");
   const [note, setNote] = useState(current?.note ?? "");
   const [original, setOriginal] = useState(false);
   const [expanded, setExpanded] = useState(false);
