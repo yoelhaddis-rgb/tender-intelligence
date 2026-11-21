@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db/client";
+import { READ_ONLY_MESSAGE, readOnlyDemo } from "@/lib/demo";
 import {
   MAX_MAX_NOTICES,
   MIN_MAX_NOTICES,
@@ -26,6 +27,7 @@ function readValues(formData: FormData): ImportFormValues {
 export async function submitImport(_previous: ImportFormState, formData: FormData): Promise<ImportFormState> {
   const intent = formData.get("intent") === "import" ? "import" : "preview";
   const values = readValues(formData);
+  if (readOnlyDemo()) return { status: "error", values, message: READ_ONLY_MESSAGE };
 
   if (!(PERIOD_OPTIONS as readonly number[]).includes(values.daysBack)) {
     return { status: "error", values, message: "Pick a period: last 30, 90 or 180 days." };

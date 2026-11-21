@@ -1,0 +1,10 @@
+# Never upload local data or secrets to the online demo.
+.env*
+!.env.example
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db.bak*
+*.recordings.json
+.playwright-mcp
+node_modules
+.next

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db/client";
+import { READ_ONLY_MESSAGE, readOnlyDemo } from "@/lib/demo";
 import type { DecisionFormState } from "./constants";
 import { decisionSchema } from "./schema";
 
@@ -10,6 +11,7 @@ import { decisionSchema } from "./schema";
  * Analysis rows (the AI output) are never changed here.
  */
 export async function saveDecision(_previous: DecisionFormState, formData: FormData): Promise<DecisionFormState> {
+  if (readOnlyDemo()) return { status: "error", message: READ_ONLY_MESSAGE };
   const parsed = decisionSchema.safeParse({
     tenderId: formData.get("tenderId"),
     decision: formData.get("decision"),
