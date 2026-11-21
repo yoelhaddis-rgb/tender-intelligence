@@ -17,7 +17,9 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "db:seed": "tsx prisma/seed.ts",
     "demo:reset": "tsx prisma/seed.ts --reset-decisions",
-    "pretest:e2e": "prisma migrate deploy && npm run demo:reset"
+    "pretest:e2e": "prisma migrate deploy && npm run demo:reset",
+    "analyze": "tsx --conditions=react-server scripts/analyze.ts",
+    "seed:synthetic": "tsx --conditions=react-server scripts/seed-synthetic-tenders.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
