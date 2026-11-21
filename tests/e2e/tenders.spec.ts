@@ -1,0 +1,130 @@
+import { expect, test } from "@playwright/test";
+
+// The database is reset and seeded with synthetic tenders by `npm run pretest:e2e`.
+
+test("dashboard shows funnel cards, filters and the tender table", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Tenders" })).toBeVisible();
+
+  const funnel = page.getByRole("region", { name: "Funnel" });
+  await expect(funnel.getByText("Imported", { exact: true })).toBeVisible();
+  await expect(funnel.getByText("Worth reviewing")).toBeVisible();
+  await expect(funnel.getByText("Decided by you")).toBeVisible();
+  await expect(funnel.getByText("Closing within 7 days")).toBeVisible();
+
+  const rows = page.getByRole("table").locator("tbody tr");
+  await expect(rows).toHaveCount(10);
+  await expect(page.getByText("Synthetic example", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Independent student prototype. Not affiliated with or endorsed by Wilo.")).toBeVisible();
+  await expect(page.getByTestId("mode-badge")).toContainText("No live AI calls");
+
+  // High priority comes first.
+  await expect(rows.first()).toContainText("High");
+});
+
+test("filter by Martin narrows the rows", async ({ page }) => {
+  await page.goto("/");
+  const rows = page.getByRole("table").locator("tbody tr");
+  const before = await rows.count();
+
+  await page.getByRole("group", { name: "Brand" }).getByRole("link", { name: "Martin" }).click();
+  await expect(page).toHaveURL(/brand=martin/);
+
+  await expect.poll(async () => rows.count()).toBeLessThan(before);
+  expect(await rows.count()).toBeGreaterThan(0);
+  for (const text of await rows.allInnerTexts()) expect(text).toContain("Martin");
+});
+
+test("search works from the URL", async ({ page }) => {
+  await page.goto("/?q=schwimm&review=all");
+  await expect(page.getByText("No tenders match these filters")).toBeVisible();
+  await page.goto("/?q=Seebach&review=all");
+  await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(1);
+});
+
+test("open a tender, see evidence, save decisions and keep them after reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Erweiterung Kläranlage Musterstadt/ }).click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Membranbelebungsanlage");
+  await expect(page.getByRole("heading", { name: "Original notice" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI assessment" })).toBeVisible();
+  await expect(page.getByText("Simulated analysis (fixture)")).toBeVisible();
+  await expect(page.getByText("Quote found in source").first()).toBeVisible();
+  await expect(page.locator("mark").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your decision" })).toBeVisible();
+  await expect(page.getByText("Stored separately from the AI assessment")).toBeVisible();
+  await expect(page.getByText("No decision yet")).toBeVisible();
+
+  await page.getByLabel("Needs investigation").check({ force: true });
+  await page.getByLabel("Note (optional)").fill("Call the project lead about the membrane specification.");
+  await page.getByRole("button", { name: "Save decision" }).click();
+  await expect(page.getByText("Your decision is saved.")).toBeVisible();
+
+  await page.reload();
+  const history = page.getByTestId("decision-history");
+  await expect(history).toContainText("Needs investigation");
+  await expect(history).toContainText("Call the project lead about the membrane specification.");
+  await expect(page.getByLabel("Needs investigation")).toBeChecked();
+
+  // A second decision goes on top; the first one stays in the history.
+  await page.getByLabel("Potentially relevant").check({ force: true });
+  await page.getByRole("button", { name: "Save decision" }).click();
+  await expect(page.getByText("Your decision is saved.")).toBeVisible();
+  await page.reload();
+  await expect(history.locator("li")).toHaveCount(2);
+  await expect(history.locator("li").first()).toContainText("Potentially relevant");
+
+  // The dashboard shows it.
+  await page.goto("/?review=decided");
+  await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(1);
+  await expect(page.getByRole("table")).toContainText("Potentially relevant");
+});
+
+test("a tender without analysis says that analysis has not run", async ({ page }) => {
+  await page.goto("/?q=zwembad&review=all");
+  await page.getByRole("link", { name: /zwembad De Waterlelie/ }).click();
+  await expect(page.getByText("Analysis has not run yet")).toBeVisible();
+  await expect(page.getByText("Synthetic example", { exact: true }).first()).toBeVisible();
+});
+
+test("unknown tender shows a not-found page", async ({ page }) => {
+  await page.goto("/tenders/does-not-exist");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+});
+
+test("navigation reaches a placeholder page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Evaluation" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Evaluation" })).toBeVisible();
+  await expect(page.getByText("Coming soon")).toBeVisible();
+});
+
+test("take screenshots of the dashboard and a detail page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/?review=all");
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/dashboard.png", fullPage: true });
+
+  await page.getByRole("link", { name: /Wasserwerk Nordheide/ }).click();
+  await expect(page.getByRole("heading", { name: "AI assessment" })).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/detail.png", fullPage: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?review=all");
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/dashboard-mobile.png", fullPage: true });
+});
+
+test("no sideways page scroll on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const url of ["/?review=all", "/?review=all&q=Nordheide"]) {
+    await page.goto(url);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole("link", { name: /Wasserwerk Nordheide/ }).click();
+  await expect(page.getByRole("heading", { name: "AI assessment" })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
