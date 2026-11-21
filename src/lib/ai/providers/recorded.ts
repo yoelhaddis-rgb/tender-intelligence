@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
+import { LEGACY_PROMPT_VERSION, PROMPT_VERSION } from "../prompt";
 import { ProviderError, type AnalysisInput, type AnalysisProvider, type AnalysisResult } from "./types";
 
 /** One saved model answer, replayed in APP_MODE=recorded. */
@@ -51,7 +52,9 @@ export class RecordedProvider implements AnalysisProvider {
   }
 
   async analyze(input: AnalysisInput): Promise<AnalysisResult> {
-    const rec = this.byKey.get(input.recordingKey);
+    // Replay legacy answers only in recorded mode. The pipeline validates their evidence again.
+    const legacyKey = input.recordingKey.replace(`:${PROMPT_VERSION}:`, `:${LEGACY_PROMPT_VERSION}:`);
+    const rec = this.byKey.get(input.recordingKey) ?? this.byKey.get(legacyKey);
     if (!rec) {
       throw new ProviderError(
         "No recorded answer for this tender, prompt version and model. Switch to APP_MODE=live to analyse it.",

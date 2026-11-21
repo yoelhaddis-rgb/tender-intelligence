@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import type { PrismaClient } from "@/generated/prisma/client";
 import type { ModelRate } from "./rates";
 
 /**
@@ -18,17 +20,9 @@ export function roundEur(value: number): number {
   return Math.round(value * 1e6) / 1e6;
 }
 
-/** Rough token estimate before a call: about 4 characters per token (ESTIMATE, only for the budget check). */
-export function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4);
-}
-
-/**
- * Worst-case cost estimate of the next call, at paid-tier prices.
- * We assume the full output limit is used, so the estimate is on the high side.
- */
-export function estimateCallEur(promptChars: number, maxOutputTokens: number, rate: ModelRate, usdToEur: number): number {
-  return costEur(Math.ceil(promptChars / 4), maxOutputTokens, rate, usdToEur);
+/** One token per serialized UTF-8 byte, plus allowance for provider framing and the full output. */
+export function estimateCallEur(requestBytes: number, maxOutputTokens: number, rate: ModelRate, usdToEur: number): number {
+  return Math.ceil(costUsd(requestBytes + 1024, maxOutputTokens, rate) * usdToEur * 1e6) / 1e6;
 }
 
 export type BudgetDecision = { allowed: true } | { allowed: false; reason: string };
@@ -48,15 +42,31 @@ export function checkBudget(args: { spentEur: number; estimateEur: number; capEu
 type SumResult = { _sum: { costEur: number | null } };
 /** The small part of the Prisma client that the budget guard needs (easy to mock in tests). */
 export type SpendSource = {
-  analysis: { aggregate(args: { _sum: { costEur: true } }): Promise<SumResult> };
+  aiCall: { aggregate(args: { _sum: { costEur: true } }): Promise<SumResult> };
   evalRun: { aggregate(args: { _sum: { costEur: true } }): Promise<SumResult> };
 };
 
-/** Actual money spent so far: sum of Analysis.costEur and EvalRun.costEur (free-tier calls count as 0). */
+/** Actual money spent so far: sum of AiCall.costEur and EvalRun.costEur (free-tier calls count as 0). */
 export async function getSpentEur(db: SpendSource): Promise<number> {
   const [a, e] = await Promise.all([
-    db.analysis.aggregate({ _sum: { costEur: true } }),
+    db.aiCall.aggregate({ _sum: { costEur: true } }),
     db.evalRun.aggregate({ _sum: { costEur: true } }),
   ]);
   return roundEur((a._sum.costEur ?? 0) + (e._sum.costEur ?? 0));
+}
+
+/** SQLite serializes writers. The test of available funds and the insert are one statement. */
+type Reservation = { tenderId: string; analysisKey: string; provider: string; model: string; attempt: number };
+
+export async function reserveCall(db: PrismaClient, call: Reservation, estimate: number, cap: number) {
+  const id = randomUUID();
+  const inserted = await db.$executeRaw`
+    INSERT INTO AiCall (id, tenderId, analysisKey, provider, model, attempt, status, reservedEur)
+    SELECT ${id}, ${call.tenderId}, ${call.analysisKey}, ${call.provider}, ${call.model},
+           ${call.attempt}, 'RESERVED', ${estimate}
+    WHERE ${estimate} + (SELECT TOTAL(costEur) FROM EvalRun)
+      + (SELECT TOTAL(CASE WHEN status IN ('RESERVED', 'FAILED_UNKNOWN_CHARGE')
+                           THEN reservedEur ELSE costEur END) FROM AiCall) <= ${cap}
+  `;
+  return inserted === 1 ? id : null;
 }

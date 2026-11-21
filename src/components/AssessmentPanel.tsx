@@ -19,11 +19,8 @@ function BulletList({ title, items }: { title: string; items: string[] }) {
 /** Right-hand mint panel: what the AI suggests, with checkable evidence. */
 export function AssessmentPanel({
   analysis,
-  foundIds,
 }: {
   analysis: TenderDetail["analysis"];
-  /** Quote numbers that were found in the original text. */
-  foundIds: number[];
 }) {
   return (
     <section aria-labelledby="assessment-heading" className="rounded-card border border-mint-line bg-mint p-5">
@@ -51,7 +48,7 @@ export function AssessmentPanel({
 
           {analysis.isStale ? (
             <p className="mt-3 rounded-[4px] bg-amber-bg px-3 py-2 text-sm text-amber-text">
-              The tender text changed after this analysis ran. Treat it with care.
+              This analysis is out of date. Review the original notice before relying on it.
             </p>
           ) : null}
 
@@ -64,13 +61,18 @@ export function AssessmentPanel({
               <p className="mt-4 text-sm leading-6">{analysis.output.summary}</p>
               <p className="mt-2 text-sm leading-6 text-ink-2">{analysis.output.explanation}</p>
 
+              {analysis.output.evidenceWarning && (
+                <p className="mt-3 rounded-[4px] bg-amber-bg px-3 py-2 text-sm text-amber-text">
+                  {analysis.output.evidenceWarning}
+                </p>
+              )}
               {analysis.output.matches.length > 0 ? (
                 <div className="mt-5">
                   <h3 className="text-sm font-semibold">Where the notice matches</h3>
                   <ol className="mt-2 space-y-3">
                     {analysis.output.matches.map((match, index) => {
                       const id = index + 1;
-                      const found = foundIds.includes(id);
+                      const found = match.evidenceVerified;
                       return (
                         <li key={id} className="rounded-[4px] border border-mint-line bg-surface p-3 text-sm">
                           <p className="flex items-start gap-2">

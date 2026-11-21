@@ -4,7 +4,6 @@ import {
   Pacer,
   ProviderError,
   redactSecrets,
-  withRetries,
   type AnalysisInput,
   type AnalysisProvider,
   type AnalysisResult,
@@ -32,45 +31,45 @@ export class GeminiProvider implements AnalysisProvider {
   }
 
   async analyze(input: AnalysisInput): Promise<AnalysisResult> {
-    return withRetries(async () => {
-      await this.pacer.waitTurn();
-      const started = Date.now();
-      try {
-        const response = await this.client.models.generateContent({
-          model: this.model,
-          contents: input.messages.map((m) => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.text }],
-          })),
-          config: {
-            systemInstruction: input.system,
-            responseMimeType: "application/json",
-            responseJsonSchema: input.jsonSchema,
-            maxOutputTokens: input.maxOutputTokens,
-            temperature: 0,
-            // No tools: the model cannot browse, call functions or run code.
-            abortSignal: AbortSignal.timeout(LIVE_TIMEOUT_MS),
-          },
-        });
-        const usage = response.usageMetadata;
-        const rawText = response.text ?? "";
-        return {
-          rawText,
-          inputTokens: usage?.promptTokenCount ?? 0,
-          // Thinking tokens are billed as output tokens, so they are counted here.
-          outputTokens: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0),
-          durationMs: Date.now() - started,
-        };
-      } catch (e) {
-        if (e instanceof ProviderError) throw e;
-        const status = e instanceof ApiError ? e.status : undefined;
-        const name = (e as Error)?.name;
-        const message =
-          name === "AbortError" || name === "TimeoutError"
-            ? `Gemini call timed out after ${LIVE_TIMEOUT_MS / 1000} s`
-            : `Gemini call failed${status ? ` (HTTP ${status})` : ""}: ${(e as Error)?.message ?? String(e)}`;
-        throw new ProviderError(redactSecrets(message, [this.apiKey]).slice(0, 1000), status);
-      }
-    });
+    await this.pacer.waitTurn();
+    const started = Date.now();
+    try {
+      const response = await this.client.models.generateContent({
+        model: this.model,
+        contents: input.messages.map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.text }],
+        })),
+        config: {
+          systemInstruction: input.system,
+          responseMimeType: "application/json",
+          responseJsonSchema: input.jsonSchema,
+          maxOutputTokens: input.maxOutputTokens,
+          temperature: 0,
+          // No tools: the model cannot browse, call functions or run code.
+          abortSignal: AbortSignal.timeout(LIVE_TIMEOUT_MS),
+        },
+      });
+      const usage = response.usageMetadata;
+      const rawText = response.text ?? "";
+      return {
+        rawText,
+        inputTokens: usage?.promptTokenCount ?? NaN,
+        // Thinking tokens are billed as output tokens, so they are counted here.
+        outputTokens: usage?.totalTokenCount != null && usage.promptTokenCount != null
+          ? usage.totalTokenCount - usage.promptTokenCount
+          : (usage?.candidatesTokenCount ?? NaN) + (usage?.thoughtsTokenCount ?? 0),
+        durationMs: Date.now() - started,
+      };
+    } catch (e) {
+      if (e instanceof ProviderError) throw e;
+      const status = e instanceof ApiError ? e.status : undefined;
+      const name = (e as Error)?.name;
+      const message =
+        name === "AbortError" || name === "TimeoutError"
+          ? `Gemini call timed out after ${LIVE_TIMEOUT_MS / 1000} s`
+          : `Gemini call failed${status ? ` (HTTP ${status})` : ""}: ${(e as Error)?.message ?? String(e)}`;
+      throw new ProviderError(redactSecrets(message, [this.apiKey]).slice(0, 1000), status);
+    }
   }
 }

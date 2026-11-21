@@ -3,7 +3,6 @@ import {
   Pacer,
   ProviderError,
   redactSecrets,
-  withRetries,
   type AnalysisInput,
   type AnalysisProvider,
   type AnalysisResult,
@@ -35,47 +34,45 @@ export class OpenAIProvider implements AnalysisProvider {
   }
 
   async analyze(input: AnalysisInput): Promise<AnalysisResult> {
-    return withRetries(async () => {
-      await this.pacer.waitTurn();
-      const started = Date.now();
-      let res: Response;
-      try {
-        res = await this.fetchImpl("https://api.openai.com/v1/responses", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.apiKey}` },
-          signal: AbortSignal.timeout(LIVE_TIMEOUT_MS),
-          body: JSON.stringify({
-            model: this.model,
-            instructions: input.system,
-            input: input.messages.map((m) => ({ role: m.role, content: m.text })),
-            max_output_tokens: input.maxOutputTokens,
-            store: false,
-            text: {
-              format: { type: "json_schema", name: "tender_analysis", schema: input.jsonSchema, strict: false },
-            },
-          }),
-        });
-      } catch (e) {
-        throw new ProviderError(redactSecrets(`OpenAI call failed: ${(e as Error).message}`, [this.apiKey]));
-      }
-      const body = (await res.json().catch(() => ({}))) as ResponsesApiBody;
-      if (!res.ok) {
-        throw new ProviderError(
-          redactSecrets(`OpenAI call failed (HTTP ${res.status}): ${body.error?.message ?? res.statusText}`, [this.apiKey]),
-          res.status,
-        );
-      }
-      const rawText = (body.output ?? [])
-        .flatMap((o) => o.content ?? [])
-        .filter((c) => c.type === "output_text")
-        .map((c) => c.text ?? "")
-        .join("");
-      return {
-        rawText,
-        inputTokens: body.usage?.input_tokens ?? 0,
-        outputTokens: body.usage?.output_tokens ?? 0,
-        durationMs: Date.now() - started,
-      };
-    });
+    await this.pacer.waitTurn();
+    const started = Date.now();
+    let res: Response;
+    try {
+      res = await this.fetchImpl("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.apiKey}` },
+        signal: AbortSignal.timeout(LIVE_TIMEOUT_MS),
+        body: JSON.stringify({
+          model: this.model,
+          instructions: input.system,
+          input: input.messages.map((m) => ({ role: m.role, content: m.text })),
+          max_output_tokens: input.maxOutputTokens,
+          store: false,
+          text: {
+            format: { type: "json_schema", name: "tender_analysis", schema: input.jsonSchema, strict: false },
+          },
+        }),
+      });
+    } catch (e) {
+      throw new ProviderError(redactSecrets(`OpenAI call failed: ${(e as Error).message}`, [this.apiKey]));
+    }
+    const body = (await res.json().catch(() => ({}))) as ResponsesApiBody;
+    if (!res.ok) {
+      throw new ProviderError(
+        redactSecrets(`OpenAI call failed (HTTP ${res.status}): ${body.error?.message ?? res.statusText}`, [this.apiKey]),
+        res.status,
+      );
+    }
+    const rawText = (body.output ?? [])
+      .flatMap((o) => o.content ?? [])
+      .filter((c) => c.type === "output_text")
+      .map((c) => c.text ?? "")
+      .join("");
+    return {
+      rawText,
+      inputTokens: body.usage?.input_tokens ?? NaN,
+      outputTokens: body.usage?.output_tokens ?? NaN,
+      durationMs: Date.now() - started,
+    };
   }
 }

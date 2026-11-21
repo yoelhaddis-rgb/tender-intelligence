@@ -1,4 +1,5 @@
 import "server-only";
+import { PROMPT_VERSION } from "@/lib/ai/prompt";
 import { db } from "@/lib/db/client";
 import type { TenderFilters } from "./filters";
 import {
@@ -185,7 +186,7 @@ export type TenderDetail = {
     createdAt: Date;
     isRecorded: boolean;
     isFixture: boolean;
-    /** true when the tender text changed after this analysis ran. */
+    /** True when the tender text or analysis version changed. */
     isStale: boolean;
     priority: Priority | null;
     opportunityType: OpportunityType | null;
@@ -205,6 +206,11 @@ export async function getTenderDetail(id: string): Promise<TenderDetail | null> 
   if (!tender) return null;
 
   const analysis = tender.analyses[0];
+  const output = analysis ? parseAssessment(analysis.output) : null;
+  const hasLegacyEvidence = analysis && analysis.provider !== "fixture" && analysis.promptVersion !== PROMPT_VERSION;
+  if (output && hasLegacyEvidence) {
+    output.matches = output.matches.map((match) => ({ ...match, evidenceVerified: false }));
+  }
   return {
     id: tender.id,
     source: tender.source,
@@ -228,10 +234,10 @@ export async function getTenderDetail(id: string): Promise<TenderDetail | null> 
           createdAt: analysis.createdAt,
           isRecorded: analysis.isRecorded,
           isFixture: analysis.provider === "fixture",
-          isStale: analysis.sourceHash !== tender.contentHash,
+          isStale: hasLegacyEvidence || analysis.sourceHash !== tender.contentHash,
           priority: isPriority(analysis.priority) ? analysis.priority : null,
           opportunityType: (analysis.opportunityType as OpportunityType | null) ?? null,
-          output: parseAssessment(analysis.output),
+          output,
         }
       : null,
     decisions: tender.decisions

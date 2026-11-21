@@ -3,10 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "@/generated/prisma/client";
 import { analyzeBatch, analyzeTender } from "@/lib/ai/analyze";
 import { getAiConfig } from "@/lib/ai/config";
+import { ProviderError } from "@/lib/ai/providers";
+import { getSpentEur } from "@/lib/ai/cost";
 import type { AnalysisInput, AnalysisProvider, AnalysisResult } from "@/lib/ai/providers";
 import type { AnalysisOutput } from "@/lib/ai/schema";
 
@@ -81,6 +83,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  await db.aiCall.deleteMany();
   await db.analysis.deleteMany();
   await db.evalRun.deleteMany();
 });
@@ -151,6 +154,77 @@ describe("analyzeTender", () => {
     const r = await analyzeTender(tenderId, { db, provider, config: liveConfig({ AI_BILLING_TIER: "paid" }) });
     // 1000 in * 0.25/1M + 200 out * 1.5/1M = 0.00055 USD, factor 1.0
     expect(r.costEur).toBeCloseTo(0.00055, 8);
+  });
+
+  it("holds funds across concurrent calls until measured usage is saved", async () => {
+    const provider = new FakeProvider(MODEL, [JSON.stringify(GOOD)]);
+    const started = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const analyze = provider.analyze.bind(provider);
+    vi.spyOn(provider, "analyze").mockImplementation(async input => {
+      started.resolve();
+      await release.promise;
+      return analyze(input);
+    });
+    const first = analyzeTender(tenderId, { db, provider, config: liveConfig() });
+    await started.promise;
+    try {
+      const hold = await db.aiCall.findFirstOrThrow();
+      const other = await db.tender.create({ data: { source: "SYNTHETIC", sourceId: "concurrent",
+        dataCategory: "SYNTHETIC", title: "Other notice", contentHash: "other" } });
+      const second = await analyzeTender(other.id, { db, provider,
+        config: liveConfig({ AI_BUDGET_CAP_EUR: String(hold.reservedEur * 1.5) }) });
+      expect(second.status).toBe("SKIPPED_BUDGET");
+      expect(provider.analyze).toHaveBeenCalledTimes(1);
+    } finally {
+      release.resolve();
+      await first;
+    }
+  });
+
+  it("retains both paid calls when a forced analysis replaces its result", async () => {
+    const provider = new FakeProvider(MODEL, [JSON.stringify(GOOD), JSON.stringify(GOOD)]);
+    const opts = { db, provider, config: liveConfig({ AI_BILLING_TIER: "paid" }) };
+    await analyzeTender(tenderId, opts);
+    await analyzeTender(tenderId, { ...opts, force: true });
+    expect(await db.analysis.count()).toBe(1);
+    expect(await db.aiCall.count()).toBe(2);
+    expect(await getSpentEur(db)).toBeCloseTo(0.0011, 8);
+    const replay: AnalysisProvider = { model: MODEL, id: "recorded", isRecorded: true,
+      analyze: async () => ({ rawText: JSON.stringify(GOOD), inputTokens: 1000, outputTokens: 200, durationMs: 0 }) };
+    await analyzeTender(tenderId, { db, provider: replay, config: getAiConfig({}), force: true });
+    expect(await db.aiCall.count()).toBe(2);
+    expect(await getSpentEur(db)).toBeCloseTo(0.0011, 8);
+  });
+
+  it("limits transport and repair together to three separately reserved requests", async () => {
+    const provider = new FakeProvider(MODEL, ["{}"]);
+    vi.spyOn(provider, "analyze")
+      .mockRejectedValueOnce(new ProviderError("busy", 429))
+      .mockResolvedValueOnce({ rawText: "{}", inputTokens: 10, outputTokens: 1, durationMs: 1 })
+      .mockRejectedValueOnce(new ProviderError("busy", 429));
+    const result = await analyzeTender(tenderId, { db, provider, config: liveConfig() });
+    expect(result.status).toBe("ERROR");
+    expect(provider.analyze).toHaveBeenCalledTimes(3);
+    expect(await db.aiCall.count()).toBe(3);
+    expect(await db.aiCall.count({ where: { status: "SETTLED" } })).toBe(1);
+  });
+
+  it("retains the upper bound for an unknown paid outcome", async () => {
+    const provider = new FakeProvider(MODEL, []);
+    vi.spyOn(provider, "analyze").mockRejectedValue(new ProviderError("upstream outcome unknown", 502));
+    const opts = { db, provider, config: liveConfig({ AI_BILLING_TIER: "paid" }) };
+    expect((await analyzeTender(tenderId, opts)).status).toBe("ERROR");
+    const hold = await db.aiCall.findFirstOrThrow({ where: { status: "FAILED_UNKNOWN_CHARGE" } });
+    const next = await analyzeTender(tenderId, { ...opts, config: { ...opts.config, budgetCapEur: hold.reservedEur } });
+    expect(next.status).toBe("SKIPPED_BUDGET");
+    expect(provider.analyze).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses an injected live provider in recorded mode", async () => {
+    const provider = new FakeProvider(MODEL, []);
+    await expect(analyzeTender(tenderId, { db, provider, config: getAiConfig({}) })).rejects.toThrow(/replay provider/);
+    expect(provider.calls).toHaveLength(0);
   });
 
   it("refuses a live call for a model without a verified price", async () => {

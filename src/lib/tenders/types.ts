@@ -67,6 +67,7 @@ export function isDecisionValue(value: unknown): value is DecisionValue {
 
 /** Structured output of one analysis (the shape stored in Analysis.output). */
 export const assessmentSchema = z.object({
+  evidenceWarning: z.string().optional(),
   summary: z.string(),
   priority: z.enum(PRIORITIES),
   opportunityType: z.enum(OPPORTUNITY_TYPES),

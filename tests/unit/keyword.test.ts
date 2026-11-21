@@ -28,6 +28,10 @@ describe("keywordMatch", () => {
     expect(r.capabilities).toContain("steinhardt-flow-regulation");
   });
 
+  it("keeps generic pressure washing out of the level-measurement hits", () => {
+    expect(keywordMatch("Pressure washing of the town hall facade", CATALOG).level).toBe("LOW");
+  });
+
   it("matches Dutch synonyms", () => {
     const r = keywordMatch("Levering van een membraanbioreactor voor de rioolwaterzuivering", CATALOG);
     expect(r.capabilities).toContain("martin-mbr-filter-modules");

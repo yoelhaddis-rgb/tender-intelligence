@@ -96,5 +96,11 @@ export function parseAnalysisOutput(rawText: string): ParseResult {
       .join("; ");
     return { ok: false, error: `Output does not match the schema: ${issues}` };
   }
+  const { summary, explanation, reasonsMightBeIrrelevant, matches } = result.data;
+  const reasoning = [summary, explanation, ...reasonsMightBeIrrelevant, ...matches.map(m => m.reason)];
+  const confidence = /\b\d{1,3}\s*%\s*(?:confiden|sure|certain|probab|likel)|\bconfidence (?:score|level)\b/i;
+  if (reasoning.some(text => confidence.test(text))) {
+    return { ok: false, error: "Give reasons for the assessment without a confidence score." };
+  }
   return { ok: true, data: result.data };
 }

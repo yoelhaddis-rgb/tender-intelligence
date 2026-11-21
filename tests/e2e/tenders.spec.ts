@@ -1,3 +1,5 @@
+import "dotenv/config";
+import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "@playwright/test";
 
 // The database is reset and seeded with synthetic tenders by `npm run pretest:e2e`.
@@ -127,4 +129,49 @@ test("no sideways page scroll on a phone", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "AI assessment" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("a rejected quote stays unverified even when the description contains it", async ({ page }) => {
+  const file = (process.env.DATABASE_URL ?? "file:./prisma/dev.db").replace(/^file:/, "");
+  const db = new DatabaseSync(file);
+  const row = db.prepare(`
+    SELECT a.id, a.tenderId, a.output FROM Analysis a JOIN Tender t ON t.id = a.tenderId
+    WHERE t.source = 'SYNTHETIC' AND t.title LIKE 'Erweiterung Kläranlage Musterstadt%' AND a.isRecorded = 1
+  `).get() as { id: string; tenderId: string; output: string };
+  const warning = "High priority but no verified quote. Check the notice yourself.";
+  const save = db.prepare("UPDATE Analysis SET output = ? WHERE id = ?");
+  try {
+    const fixture = JSON.parse(row.output);
+    fixture.matches = [{ ...fixture.matches[0], evidenceQuote: "MBR", evidenceVerified: false }];
+    fixture.evidenceWarning = warning;
+    save.run(JSON.stringify(fixture), row.id);
+    await page.goto(`/tenders/${row.tenderId}`);
+    await expect(page.getByText(warning)).toBeVisible();
+    await expect(page.getByText(/Quote not found in source/)).toBeVisible();
+    await expect(page.locator("mark")).toHaveCount(0);
+    await expect(page.getByText("Quote found in source", { exact: true })).toHaveCount(0);
+  } finally {
+    save.run(row.output, row.id);
+    db.close();
+  }
+});
+
+test("legacy analysis evidence is marked out of date", async ({ page }) => {
+  const file = (process.env.DATABASE_URL ?? "file:./prisma/dev.db").replace(/^file:/, "");
+  const db = new DatabaseSync(file);
+  const row = db.prepare(`
+    SELECT a.id, a.tenderId, a.provider, a.promptVersion FROM Analysis a JOIN Tender t ON t.id = a.tenderId
+    WHERE t.source = 'SYNTHETIC' AND t.title LIKE 'Erweiterung Kläranlage Musterstadt%' AND a.isRecorded = 1
+  `).get() as { id: string; tenderId: string; provider: string; promptVersion: string };
+  const save = db.prepare("UPDATE Analysis SET provider = ?, promptVersion = ? WHERE id = ?");
+  try {
+    save.run("gemini", "tender-analysis-v1", row.id);
+    await page.goto(`/tenders/${row.tenderId}`);
+    await expect(page.getByText(/This analysis is out of date/)).toBeVisible();
+    await expect(page.locator("mark")).toHaveCount(0);
+    await expect(page.getByText("Quote found in source", { exact: true })).toHaveCount(0);
+  } finally {
+    save.run(row.provider, row.promptVersion, row.id);
+    db.close();
+  }
 });

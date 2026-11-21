@@ -13,6 +13,8 @@ export const CapabilitySchema = z.object({
   brand: z.enum(BRANDS),
   category: z.string().min(1),
   name: z.string().min(1),
+  /** Product aliases copied from the official name in this entry. */
+  productNames: z.array(z.string()).optional(),
   description: z.string().min(1),
   applications: z.array(z.string()),
   technicalConstraints: z.array(z.string()),

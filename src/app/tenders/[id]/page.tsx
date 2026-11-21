@@ -35,7 +35,9 @@ export default async function TenderDetailPage({ params }: { params: Promise<{ i
   if (!tender) notFound();
 
   const output = tender.analysis?.output ?? null;
-  const quotes = (output?.matches ?? []).map((match, index) => ({ id: index + 1, quote: match.evidenceQuote }));
+  const quotes = (output?.matches ?? []).flatMap((match, index) =>
+    match.evidenceVerified ? [{ id: index + 1, quote: match.evidenceQuote }] : []
+  );
   const split = splitWithEvidence(tender.description, quotes);
 
   const sourceUrl = safeHttpUrl(tender.sourceUrl);
@@ -117,7 +119,7 @@ export default async function TenderDetailPage({ params }: { params: Promise<{ i
           </div>
         </section>
 
-        <AssessmentPanel analysis={tender.analysis} foundIds={split.foundIds} />
+        <AssessmentPanel analysis={tender.analysis} />
       </div>
 
       <section aria-labelledby="decision-heading" className="rounded-card border-[1.5px] border-ink bg-surface p-5">

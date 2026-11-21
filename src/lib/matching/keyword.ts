@@ -37,27 +37,15 @@ export const DEFAULT_KEYWORD_CONFIG: KeywordConfig = {
   extraTerms: {},
 };
 
-/** Product names in brackets in the catalog name, e.g. "(HydroSlide, HydroEddy)" -> ["HydroSlide", "HydroEddy"]. */
-function productNames(name: string): string[] {
-  const inBrackets = name.match(/\(([^)]*)\)/g) ?? [];
-  return inBrackets.flatMap((b) =>
-    b
-      .slice(1, -1)
-      .split(",")
-      .map((s) => s.trim())
-      .filter((s) => s.length >= 3),
-  );
-}
-
 /** Build the term list per capability from the catalog synonyms and the product names. */
 export function buildCapabilityTerms(catalog: readonly Capability[], config: KeywordConfig = DEFAULT_KEYWORD_CONFIG): CapabilityTerms[] {
   const excluded = new Set(config.excludeTerms.map((t) => t.toLowerCase()));
   return catalog.map((c) => {
     const raw: { term: string; source: TermSource }[] = [
+      ...(c.productNames ?? []).map((term) => ({ term, source: "product-name" as const })),
       ...c.synonyms.de.map((term) => ({ term, source: "synonym-de" as const })),
       ...c.synonyms.nl.map((term) => ({ term, source: "synonym-nl" as const })),
       ...c.synonyms.en.map((term) => ({ term, source: "synonym-en" as const })),
-      ...productNames(c.name).map((term) => ({ term, source: "product-name" as const })),
       ...(config.extraTerms[c.id] ?? []).map((term) => ({ term, source: "synonym-en" as const })),
     ];
     const seen = new Set<string>();

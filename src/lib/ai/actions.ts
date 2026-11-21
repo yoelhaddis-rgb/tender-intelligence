@@ -3,9 +3,8 @@
 import { z } from "zod";
 import { analyzeTender, type AnalyzeOutcome } from "./analyze";
 
-const AnalyzeInput = z.object({
+const AnalyzeInput = z.strictObject({
   tenderId: z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/),
-  force: z.boolean().optional(),
 });
 
 export type AnalyzeActionResult =
@@ -21,9 +20,10 @@ export async function analyzeTenderAction(input: unknown): Promise<AnalyzeAction
   if (!parsed.success) return { ok: false, error: "Invalid tender id." };
   try {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { recordings, ...outcome } = await analyzeTender(parsed.data.tenderId, { force: parsed.data.force });
+    const { recordings, ...outcome } = await analyzeTender(parsed.data.tenderId);
+    if (outcome.status === "ERROR") return { ok: false, error: "Analysis failed. Check the local provider settings." };
     return { ok: true, outcome };
-  } catch (e) {
-    return { ok: false, error: (e as Error).message.slice(0, 300) };
+  } catch {
+    return { ok: false, error: "Analysis could not be completed." };
   }
 }

@@ -29,6 +29,11 @@ const VALID_OUTPUT: AnalysisOutput = {
 };
 
 describe("analysis output schema", () => {
+  it("rejects confidence percentages and accepts quantities from the notice", () => {
+    expect(parseAnalysisOutput(JSON.stringify({ ...VALID_OUTPUT, explanation: "95% confident" })).ok).toBe(false);
+    expect(parseAnalysisOutput(JSON.stringify({ ...VALID_OUTPUT, explanation: "400 m³/h for 60,000 PE" })).ok).toBe(true);
+  });
+
   it("accepts a valid output", () => {
     const r = parseAnalysisOutput(JSON.stringify(VALID_OUTPUT));
     expect(r.ok).toBe(true);

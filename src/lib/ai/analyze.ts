@@ -3,11 +3,13 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { CATALOG, CATALOG_VERSION } from "@/lib/catalog";
 import type { Capability } from "@/lib/catalog/schema";
 import { getAiConfig, type AiConfig } from "./config";
-import { checkBudget, costEur, estimateCallEur, getSpentEur, roundEur } from "./cost";
+import { costUsd, costEur, estimateCallEur, reserveCall, roundEur } from "./cost";
 import { verifyEvidence } from "./evidence";
 import { buildPrompt, buildRepairMessage, PROMPT_VERSION } from "./prompt";
 import {
   createProvider,
+  withRetries,
+  ProviderError,
   recordingKey,
   redactSecrets,
   type AnalysisProvider,
@@ -17,11 +19,14 @@ import {
 import { getRate, rateSourceLabel } from "./rates";
 import { parseAnalysisOutput, PROVIDER_JSON_SCHEMA, type AnalysisOutput } from "./schema";
 
+class BudgetLimitError extends Error {}
+
 export const METHOD_LLM = "LLM";
 /** Output limit per call. Also used as the worst case in the budget estimate. */
 export const MAX_OUTPUT_TOKENS = 4096;
 /** One normal call plus at most one repair call after invalid output. */
 const MAX_ATTEMPTS = 2;
+const MAX_PROVIDER_REQUESTS = 3;
 
 export type AnalysisStatus = "OK" | "INVALID_OUTPUT" | "ERROR" | "SKIPPED_BUDGET";
 
@@ -65,11 +70,15 @@ const FINAL_STATUSES = new Set(["OK", "INVALID_OUTPUT"]);
 function parseCpv(json: string): string[] {
   try {
     const v = JSON.parse(json);
-    return Array.isArray(v) ? v.map(String) : [];
+    return Array.isArray(v) ? v.slice(0, 33).filter((code): code is string => typeof code === "string") : [];
   } catch {
     return [];
   }
 }
+
+// Serialize analysis writes for the same tender in this process. SQLite protects the shared budget
+// across all tenders and processes, including separate CLI invocations.
+const tenderQueues = new Map<string, Promise<void>>();
 
 /**
  * Analyse one tender with the configured LLM and store the result as an Analysis row.
@@ -77,6 +86,19 @@ function parseCpv(json: string): string[] {
  * and text hash, nothing is called unless `force` is true (then that row is overwritten).
  */
 export async function analyzeTender(tenderId: string, opts: AnalyzeOptions = {}): Promise<AnalyzeOutcome> {
+  const previous = tenderQueues.get(tenderId);
+  const turn = Promise.withResolvers<void>();
+  tenderQueues.set(tenderId, turn.promise);
+  try {
+    await previous;
+    return await runTenderAnalysis(tenderId, opts);
+  } finally {
+    turn.resolve();
+    if (tenderQueues.get(tenderId) === turn.promise) tenderQueues.delete(tenderId);
+  }
+}
+
+async function runTenderAnalysis(tenderId: string, opts: AnalyzeOptions): Promise<AnalyzeOutcome> {
   const db = await getDb(opts.db);
   const config = opts.config ?? getAiConfig();
   const catalog = opts.catalog ?? CATALOG;
@@ -85,6 +107,7 @@ export async function analyzeTender(tenderId: string, opts: AnalyzeOptions = {})
   if (!tender) throw new Error(`Tender not found: ${tenderId}`);
 
   const provider = opts.provider ?? createProvider(config);
+  if (config.mode === "recorded" && !provider.isRecorded) throw new Error("Recorded mode requires a replay provider.");
   const model = provider.model;
   const sourceHash = tender.contentHash;
   const uniqueKey = {
@@ -98,7 +121,7 @@ export async function analyzeTender(tenderId: string, opts: AnalyzeOptions = {})
   };
 
   const existing = await db.analysis.findUnique({ where: uniqueKey });
-  if (existing && FINAL_STATUSES.has(existing.status) && !opts.force) {
+  if (existing && !opts.force && (FINAL_STATUSES.has(existing.status) || (provider.isRecorded && !existing.isRecorded))) {
     return {
       tenderId,
       title: tender.title,
@@ -135,6 +158,7 @@ export async function analyzeTender(tenderId: string, opts: AnalyzeOptions = {})
     promptVersion: PROMPT_VERSION,
     catalogVersion: CATALOG_VERSION,
     truncated: prompt.truncated,
+    omittedMetadata: prompt.omittedMetadata,
     originalChars: prompt.originalChars,
     sentChars: prompt.sentChars,
     billingTier: isRecorded ? "recorded" : config.billingTier,
@@ -196,36 +220,53 @@ export async function analyzeTender(tenderId: string, opts: AnalyzeOptions = {})
   let lastRaw = "";
   let lastError = "";
   let parsed: AnalysisOutput | undefined;
+  let dispatches = 0;
   const validationErrors: string[] = [];
 
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS && !parsed; attempt++) {
-    if (!isRecorded && rate) {
-      const promptChars = prompt.system.length + messages.reduce((n, m) => n + m.text.length, 0);
-      const estimateEur = estimateCallEur(promptChars, MAX_OUTPUT_TOKENS, rate, usdToEur);
-      const spentEur = await getSpentEur(db);
-      const decision = checkBudget({ spentEur, estimateEur, capEur: config.budgetCapEur });
-      if (!decision.allowed) {
-        const saved = await save({
-          status: "SKIPPED_BUDGET",
-          output: { meta: { ...baseMeta, attempts: attempt - 1, estimateEur, spentEur } },
-          inputTokens,
-          outputTokens,
-          costEur: rate && paysMoney ? costEur(inputTokens, outputTokens, rate, usdToEur) : 0,
-          errorMessage: decision.reason,
-        });
-        return { tenderId, title: tender.title, status: "SKIPPED_BUDGET", analysisId: saved.id, errorMessage: decision.reason };
-      }
-    }
-
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS && dispatches < MAX_PROVIDER_REQUESTS && !parsed; attempt++) {
     const key = recordingKey({ sourceHash, promptVersion: PROMPT_VERSION, model, attempt });
+    const request = {
+      system: prompt.system,
+      messages,
+      jsonSchema: PROVIDER_JSON_SCHEMA,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      recordingKey: key,
+    };
     try {
-      const result = await provider.analyze({
-        system: prompt.system,
-        messages,
-        jsonSchema: PROVIDER_JSON_SCHEMA,
-        maxOutputTokens: MAX_OUTPUT_TOKENS,
-        recordingKey: key,
-      });
+      const result = await withRetries(async () => {
+        if (isRecorded || !rate) return provider.analyze(request);
+        const bytes = Buffer.byteLength(JSON.stringify(request));
+        const estimate = estimateCallEur(bytes, MAX_OUTPUT_TOKENS, rate, usdToEur);
+        const call = { tenderId, analysisKey: key, provider: provider.id, model, attempt: dispatches + 1 };
+        const id = await reserveCall(db, call, estimate, config.budgetCapEur);
+        if (!id) throw new BudgetLimitError("Budget cap reached. Remaining funds cannot cover the next call.");
+
+        // Unknown paid usage (including a timeout or crash) leaves the full reservation in place.
+        dispatches++;
+        try {
+          const answer = await provider.analyze(request);
+          if (![answer.inputTokens, answer.outputTokens].every(n => Number.isSafeInteger(n) && n >= 0)) {
+            throw new Error("Provider returned incomplete token usage.");
+          }
+          const equivalent = costUsd(answer.inputTokens, answer.outputTokens, rate) * usdToEur;
+          await db.aiCall.update({ where: { id, status: "RESERVED" }, data: {
+            status: "SETTLED", settledAt: new Date(), paidEquivalentEur: equivalent,
+            costEur: paysMoney ? equivalent : 0, inputTokens: answer.inputTokens,
+            outputTokens: answer.outputTokens, durationMs: answer.durationMs,
+          } });
+          return answer;
+        } catch (error) {
+          const rejected = error instanceof ProviderError && error.status !== undefined
+            && [400, 401, 403, 404, 429].includes(error.status);
+          const uncertain = paysMoney && !rejected;
+          await db.aiCall.updateMany({ where: { id, status: "RESERVED" }, data: {
+            status: uncertain ? "FAILED_UNKNOWN_CHARGE" : "FAILED_NO_CHARGE",
+            settledAt: new Date(),
+          } });
+          if (uncertain) throw new Error("Provider charge is unknown. Its budget reservation was retained.", { cause: error });
+          throw error;
+        }
+      }, { retries: MAX_PROVIDER_REQUESTS - dispatches - 1 });
       inputTokens += result.inputTokens;
       outputTokens += result.outputTokens;
       durationMs += result.durationMs;
@@ -246,16 +287,17 @@ export async function analyzeTender(tenderId: string, opts: AnalyzeOptions = {})
     } catch (e) {
       const msg = redactSecrets((e as Error).message ?? String(e)).slice(0, 1000);
       const spent = rate && paysMoney ? costEur(inputTokens, outputTokens, rate, usdToEur) : 0;
+      const status = e instanceof BudgetLimitError ? "SKIPPED_BUDGET" : "ERROR";
       const saved = await save({
-        status: "ERROR",
-        output: { meta: { ...baseMeta, attempts: attempt, validationErrors } },
+        status,
+        output: { meta: { ...baseMeta, attempts: attempt, dispatches, validationErrors } },
         inputTokens: inputTokens || null,
         outputTokens: outputTokens || null,
         costEur: spent,
         durationMs,
         errorMessage: msg,
       });
-      return { tenderId, title: tender.title, status: "ERROR", analysisId: saved.id, errorMessage: msg, recordings };
+      return { tenderId, title: tender.title, status, analysisId: saved.id, errorMessage: msg, recordings };
     }
 
     const check = parseAnalysisOutput(lastRaw);
@@ -271,7 +313,7 @@ export async function analyzeTender(tenderId: string, opts: AnalyzeOptions = {})
   const actualEur = rate && paysMoney ? costEur(inputTokens, outputTokens, rate, usdToEur) : 0;
   const paidEquivalentEur = rate ? costEur(inputTokens, outputTokens, rate, usdToEur) : null;
   const attempts = validationErrors.length + (parsed ? 1 : 0);
-  const meta = { ...baseMeta, attempts, validationErrors, actualCostEur: actualEur, paidEquivalentEur };
+  const meta = { ...baseMeta, attempts, dispatches, validationErrors, actualCostEur: actualEur, paidEquivalentEur };
 
   if (!parsed) {
     const saved = await save({
@@ -348,7 +390,7 @@ export async function analyzeBatch(ids: string[], limit: number, opts: AnalyzeOp
   const provider = opts.provider ?? createProvider(config);
   const max = Math.max(0, Math.min(limit, config.maxPerRun));
   const outcomes: AnalyzeOutcome[] = [];
-  for (const id of ids.slice(0, max)) {
+  for (const id of [...new Set(ids)].slice(0, max)) {
     const outcome = await analyzeTender(id, { ...opts, db, config, provider });
     outcomes.push(outcome);
     if (outcome.status === "SKIPPED_BUDGET") break;

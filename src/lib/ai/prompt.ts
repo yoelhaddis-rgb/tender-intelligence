@@ -1,7 +1,8 @@
 import type { Capability } from "@/lib/catalog/schema";
 
 /** Change this whenever the instructions or the output schema change: old results then become visibly stale. */
-export const PROMPT_VERSION = "tender-analysis-v1";
+export const PROMPT_VERSION = "tender-analysis-v2";
+export const LEGACY_PROMPT_VERSION = "tender-analysis-v1";
 
 /** Longest tender text (in characters) that is sent to the model. Longer text is cut and the cut is recorded. */
 export const MAX_TENDER_CHARS = 12_000;
@@ -66,6 +67,7 @@ export type BuiltPrompt = {
   user: string;
   /** Exactly the tender text that the model saw (title + possibly cut body); used for the quote check. */
   sentText: string;
+  omittedMetadata: string[];
   truncated: boolean;
   originalChars: number;
   sentChars: number;
@@ -77,17 +79,27 @@ export function neutralizeDelimiters(text: string): string {
 }
 
 export function buildPrompt(tender: TenderForPrompt, catalog: readonly Capability[]): BuiltPrompt {
-  const body = neutralizeDelimiters(tender.text);
-  const truncated = body.length > MAX_TENDER_CHARS;
-  const cutBody = truncated ? body.slice(0, MAX_TENDER_CHARS) : body;
-  const title = neutralizeDelimiters(tender.title);
+  const cutBody = neutralizeDelimiters(tender.text.slice(0, MAX_TENDER_CHARS));
+  const truncated = tender.text.length > MAX_TENDER_CHARS;
+  const title = neutralizeDelimiters(tender.title.slice(0, 512));
   const sentText = `${title}\n\n${cutBody}`;
 
+  const omittedMetadata: string[] = [];
+  function validated(value: string | null | undefined, pattern: RegExp, label: string) {
+    if (!value) return null;
+    if (pattern.test(value) && !/\s/.test(value)) return value;
+    omittedMetadata.push(label);
+    return null;
+  }
+  const country = validated(tender.buyerCountry, /^[A-Z]{2,3}$/, "country");
+  const language = validated(tender.language?.toLowerCase(), /^[a-z]{2,3}$/, "language");
+  const codes = (tender.cpvCodes ?? []).slice(0, 32).map(code => validated(code, /^\d{8}(-\d)?$/, "CPV")).filter(Boolean);
+  if ((tender.cpvCodes?.length ?? 0) > 32) omittedMetadata.push("CPV");
   const meta = [
-    tender.buyerName ? `Buyer: ${neutralizeDelimiters(tender.buyerName)}` : null,
-    tender.buyerCountry ? `Country: ${tender.buyerCountry}` : null,
-    tender.cpvCodes && tender.cpvCodes.length > 0 ? `CPV codes: ${tender.cpvCodes.join(", ")}` : null,
-    tender.language ? `Language: ${tender.language}` : null,
+    tender.buyerName ? `Buyer: ${neutralizeDelimiters(tender.buyerName.slice(0, 256))}` : null,
+    country && `Country: ${country}`,
+    codes.length && `CPV codes: ${codes.join(", ")}`,
+    language && `Language: ${language}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -114,6 +126,7 @@ export function buildPrompt(tender: TenderForPrompt, catalog: readonly Capabilit
     system: SYSTEM_INSTRUCTIONS,
     user,
     sentText,
+    omittedMetadata: [...new Set(omittedMetadata)],
     truncated,
     originalChars: tender.text.length,
     sentChars: cutBody.length,

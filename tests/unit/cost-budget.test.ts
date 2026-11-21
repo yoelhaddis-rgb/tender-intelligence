@@ -17,7 +17,7 @@ describe("cost formula", () => {
   });
 
   it("estimates with the full output limit (worst case)", () => {
-    expect(estimateCallEur(4000, 4096, rate, 1)).toBeCloseTo((1000 / 1e6) * 0.25 + (4096 / 1e6) * 1.5, 8);
+    expect(estimateCallEur(4000, 4096, rate, 1)).toBeCloseTo((5024 / 1e6) * 0.25 + (4096 / 1e6) * 1.5, 8);
   });
 
   it("knows the default model and has a source for every rate", () => {
@@ -40,9 +40,9 @@ describe("budget guard", () => {
     if (!d.allowed) expect(d.reason).toMatch(/Budget cap/);
   });
 
-  it("sums Analysis.costEur and EvalRun.costEur from the database", async () => {
+  it("sums AiCall.costEur and EvalRun.costEur from the database", async () => {
     const db: SpendSource = {
-      analysis: { aggregate: async () => ({ _sum: { costEur: 1.25 } }) },
+      aiCall: { aggregate: async () => ({ _sum: { costEur: 1.25 } }) },
       evalRun: { aggregate: async () => ({ _sum: { costEur: 0.5 } }) },
     };
     expect(await getSpentEur(db)).toBeCloseTo(1.75, 10);
@@ -50,7 +50,7 @@ describe("budget guard", () => {
 
   it("treats an empty database as zero spend", async () => {
     const db: SpendSource = {
-      analysis: { aggregate: async () => ({ _sum: { costEur: null } }) },
+      aiCall: { aggregate: async () => ({ _sum: { costEur: null } }) },
       evalRun: { aggregate: async () => ({ _sum: { costEur: null } }) },
     };
     expect(await getSpentEur(db)).toBe(0);

@@ -44,8 +44,13 @@ describe("isQuoteInSource", () => {
     expect(isQuoteInSource('verlangt "Spülkippen" - keine Spülschieber', GERMAN)).toBe(true);
   });
 
-  it("accepts a quote with an ellipsis when all parts appear in order", () => {
-    expect(isQuoteInSource("Lieferung und Einbau … im Drosselschacht", GERMAN)).toBe(true);
+  it("rejects stitched and cross-sentence quotes", () => {
+    expect(isQuoteInSource("Lieferung und Einbau … im Drosselschacht", GERMAN)).toBe(false);
+    expect(isQuoteInSource("Supply control panels. No pumps", "Supply control panels. No pumps are required.")).toBe(false);
+    expect(isQuoteInSource("Supply...pumps", "Supply cleaning materials. No pumps are required.")).toBe(false);
+    expect(isQuoteInSource("control panels Buyer", "Title: control panels\nBuyer: Example")).toBe(false);
+    expect(isQuoteInSource("pumps", "Supply pumps.")).toBe(false);
+    expect(isQuoteInSource("supply control panels", "Resupply control panels.")).toBe(false);
     expect(isQuoteInSource("im Drosselschacht … Lieferung und Einbau", GERMAN)).toBe(false);
   });
 

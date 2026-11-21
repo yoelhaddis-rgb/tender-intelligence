@@ -174,3 +174,22 @@ model Setting {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+/// One row per physical call. Only the transition out of RESERVED may update it.
+model AiCall {
+  id                String   @id
+  tenderId          String
+  analysisKey       String
+  provider          String
+  model             String
+  attempt           Int
+  status            String
+  reservedEur       Float
+  costEur           Float    @default(0)
+  paidEquivalentEur Float?
+  inputTokens       Int?
+  outputTokens      Int?
+  durationMs        Int?
+  createdAt         DateTime @default(now())
+  settledAt         DateTime?
+}
