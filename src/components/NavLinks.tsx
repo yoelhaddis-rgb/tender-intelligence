@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/business-case", label: "Business case" },
   { href: "/sources", label: "Sources" },
   { href: "/settings", label: "Settings" },
+  { href: "/usage", label: "Usage & costs" },
 ];
 
 function isActive(pathname: string, href: string): boolean {
