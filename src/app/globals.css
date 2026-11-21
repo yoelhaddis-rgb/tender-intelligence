@@ -75,3 +75,18 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.report { max-width: 58rem; margin: 0 auto; display: grid; gap: 1rem; }
+.report h1 { font-size: 1.5rem; font-weight: 600; }
+.report h2 { font-size: 1.125rem; font-weight: 600; }
+.report section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 1.25rem; display: grid; gap: .85rem; }
+.report p, .report dl { font-size: .925rem; line-height: 1.6; }
+.report a { color: var(--teal-text); text-decoration: underline; }
+.report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.report label, .report small { display: block; }
+.report label { font-weight: 600; font-size: .9rem; }
+.report small { color: var(--ink-2); margin-top: .25rem; }
+.report input, .report select { border: 1px solid var(--ink-3); border-radius: 4px; padding: .4rem .65rem; width: 100%; max-width: 20rem; }
+.report dl > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line-soft); padding: .45rem 0; }
+.report dd { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.report th, .report td { text-align: left; padding: .55rem; border-bottom: 1px solid var(--line); }
