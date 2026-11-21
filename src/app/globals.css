@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/*
+  Design tokens (approved align sketch, 21 Nov 2026).
+  Colours taken from Wilo's public websites (wilo.com stylesheet, martin-membrane.de):
+  teal #009C82, anthracite #363640. Teal is a signal colour, not decoration.
+  Orange is reserved for deadline warnings only.
+*/
+:root {
+  --ink: #363640;
+  --ink-2: #5e5e67;
+  --ink-3: #8a8b92;
+  --teal: #009c82;
+  --teal-deep: #00797f;
+  --teal-text: #00695c;
+  --mint: #e6f4f1;
+  --mint-line: #bfe0d9;
+  --evidence: #bfe5dd;
+  --line: #dcddde;
+  --line-soft: #ecedee;
+  --paper: #f4f5f5;
+  --surface: #ffffff;
+  --amber-bg: #fdf0d5;
+  --amber-text: #8a5a00;
+  --grey-bg: #ecedee;
+  --orange: #c85a17;
+  --danger: #b42318;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-text: var(--teal-text);
+  --color-mint: var(--mint);
+  --color-mint-line: var(--mint-line);
+  --color-evidence: var(--evidence);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-amber-bg: var(--amber-bg);
+  --color-amber-text: var(--amber-text);
+  --color-grey-bg: var(--grey-bg);
+  --color-orange: var(--orange);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-noto-sans), system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif), Georgia, serif;
+  --radius-card: 6px;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal-deep);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
