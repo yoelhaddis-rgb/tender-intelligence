@@ -128,28 +128,68 @@ model ReviewDecision {
 /// Evaluation label for one tender in the fixed evaluation dataset.
 model EvalLabel {
   id             String    @id @default(cuid())
-  tenderId       String    @unique
+  tenderId       String
   /// "DEV" | "TEST"
   split          String
   /// "WORTH_REVIEWING" | "NOT_RELEVANT" | "UNSURE"; null until a human has decided.
   label          String?
-  /// Label proposed by the assistant, shown to the human as a suggestion only.
+  /// Label proposed by the assistant (rubric-based term evidence, NOT the LLM under test). A suggestion only.
   suggestedLabel String?
+  /// Assistant rationale for suggestedLabel.
   rationale      String    @default("")
-  /// JSON array of evidence snippets.
+  /// JSON array of evidence snippets for suggestedLabel.
   evidence       String    @default("[]")
   labeler        String?
-  /// "SUGGESTED" | "CONFIRMED" | "CHANGED"
+  /// "SUGGESTED" (no human label yet) | "CONFIRMED" (label equals the person's own first label) | "CHANGED" (person changed their first label)
   reviewStatus   String    @default("SUGGESTED")
+  /// The person's first, BLIND label (given before the assistant suggestion was shown). Never overwritten.
+  firstLabel     String?
+  firstLabeledAt DateTime?
+  firstContentHash String?
+  firstLabelProvenance String?
+  revision Int @default(0)
+  labelChanges Int @default(0)
+  /// Tender.contentHash of the text the label was given on. A label only counts while this equals the current contentHash.
+  labeledContentHash String?
+  /// Optional note written by the human labeler (kept apart from the assistant rationale above).
+  note           String    @default("")
+  /// Dataset this label belongs to, e.g. "v1" (see src/fixtures/eval/dataset-v1.json).
+  datasetVersion String    @default("v1")
+  /// Version of the suggestion procedure that wrote suggestedLabel / rationale / evidence.
+  suggestionVersion String?
   labeledAt      DateTime?
   createdAt      DateTime  @default(now())
 
   tender Tender @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+
+  /// One row per notice per dataset version; versions never share rows.
+  @@unique([tenderId, datasetVersion])
+  @@index([datasetVersion])
+}
+
+/// One `npm run eval:run`: the frozen labels and settings shared by all method runs it saved.
+model EvalSnapshot {
+  id             String    @id @default(cuid())
+  datasetVersion String
+  /// "RUNNING" | "COMPLETE" | "FAILED". The evaluation page only shows the latest COMPLETE snapshot.
+  status         String    @default("RUNNING")
+  /// JSON: splits, families, model, prompt version, catalog version, suggestion version, testData.
+  config         String    @default("{}")
+  /// JSON array: the labels used, frozen at run time (label, first label, labeledContentHash, contentHash, counted, note, labeler).
+  labels         String    @default("[]")
+  startedAt      DateTime  @default(now())
+  finishedAt     DateTime?
+
+  runs EvalRun[]
+
+  @@index([datasetVersion, status, startedAt])
 }
 
 /// A saved evaluation run with its configuration and computed metrics.
 model EvalRun {
   id             String    @id @default(cuid())
+  /// The evaluation snapshot this run belongs to (null only for runs saved before snapshots existed; those are never shown).
+  snapshotId     String?
   /// "KEYWORD" | "SEMANTIC" | "LLM"
   method         String
   /// JSON: model, prompt version, thresholds, dataset version, split.
@@ -166,6 +206,10 @@ model EvalRun {
   durationMs     Int?
   startedAt      DateTime  @default(now())
   finishedAt     DateTime?
+
+  snapshot EvalSnapshot? @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@index([snapshotId])
 }
 
 /// Simple key/value settings (mode, provider, model, limits).

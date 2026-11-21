@@ -28,6 +28,7 @@ test("dashboard shows funnel cards, filters and the tender table", async ({ page
 test("filter by Martin narrows the rows", async ({ page }) => {
   await page.goto("/");
   const rows = page.getByRole("table").locator("tbody tr");
+  await expect(rows).toHaveCount(10);
   const before = await rows.count();
 
   await page.getByRole("group", { name: "Brand" }).getByRole("link", { name: "Martin" }).click();
@@ -101,11 +102,11 @@ test("unknown tender shows a not-found page", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
 
-test("navigation reaches a placeholder page", async ({ page }) => {
+test("navigation reaches the evaluation page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Evaluation" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Evaluation" })).toBeVisible();
-  await expect(page.getByText("Coming soon")).toBeVisible();
+  await expect(page.getByTestId("limitations")).toBeVisible();
 });
 
 test("take screenshots of the dashboard and a detail page", async ({ page }) => {

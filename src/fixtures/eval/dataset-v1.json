@@ -1,0 +1,423 @@
+{
+  "datasetVersion": "v1",
+  "createdAt": "2026-11-21T09:52:39.368Z",
+  "seed": "wilo-tender-intelligence/eval/v1",
+  "sampling": "Stratified, NOT random. Strata come from the keyword baseline terms and CPV codes (src/lib/evaluation/dataset.ts). Within a stratum, notices are ordered by a seeded SHA-256 hash of the publication number and the first ones are taken; in the irrelevant-looking stratum each kind of CPV noise gets one place first. Each stratum is split half DEV, half TEST by a second seeded hash.",
+  "biasWarning": "The set holds far more likely-relevant notices than daily TED traffic (the case says 3–5% are relevant). Precision and the share of notices to read are therefore NOT what a user would see in practice. Recall per stratum is more transferable, but still a small sample.",
+  "pool": {
+    "description": "All REAL_PUBLIC TED notices in the local database when the set was built (import: npm run import:ted -- --max 250 --days 180).",
+    "size": 250,
+    "strata": {
+      "LIKELY_RELEVANT": 53,
+      "CLEARLY_IRRELEVANT_LOOKING": 140,
+      "AMBIGUOUS": 57
+    }
+  },
+  "quotas": {
+    "LIKELY_RELEVANT": 20,
+    "CLEARLY_IRRELEVANT_LOOKING": 16,
+    "AMBIGUOUS": 12
+  },
+  "items": [
+    {
+      "publicationNumber": "755513-2026",
+      "contentHash": "b7c2985a776046405d5c3fb8a653a2fa69bbd05dfea88abe1ad9609cc9d1a4bd",
+      "title": "Grundschule Sieker - Neubau | Sanitärinstallationsarbeiten",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: Fettabscheider, Hebeanlage (with field word Abwasser)"
+    },
+    {
+      "publicationNumber": "772767-2026",
+      "contentHash": "df32d38b5eb4a5fce59770c319754829b8fb99f0b40c757ee5176a12e91e57ff",
+      "title": "Rahmenvertrag Schmutzwasser- und Fäkalschlammabfuhr aus dezentralen Grundstücksentwässerungsanlagen der Stadt Neubrandenburg und Tollenseufer Abwasserbeseitigungsgesellschaft mbH (TAB)",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: Kleinkläranlage (with field word Kläranlage)"
+    },
+    {
+      "publicationNumber": "788741-2026",
+      "contentHash": "0625d17981a7607ac9313ae61f140ba5c24800cb8931650dc8248ff4ba43dbaa",
+      "title": "Bauvorhaben: Sanierung und Erneuerung Hauptsammler Ost",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: Regenüberlaufbecken (with field word Abwasser)"
+    },
+    {
+      "publicationNumber": "806435-2026",
+      "contentHash": "5f1945adc0fef98be011df5c0961ad3b718e7040c3fc354194b756d8189d9166",
+      "title": "Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Core CPV 45252100 and field word(s): Kläranlage"
+    },
+    {
+      "publicationNumber": "760563-2026",
+      "contentHash": "88f1ef330dcdf84cfedfbff20e3b207c8088fbfca66ceaff7c4e0c61653101b3",
+      "title": "Reinigen en inspecteren riolering en reinigen gemalen",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: afsluiter (with field word riolering)"
+    },
+    {
+      "publicationNumber": "795875-2026",
+      "contentHash": "3f884ce6a5ecdd35ec340d7eb20fb5f4a464345fbbf852eae65b4788fe20f9d2",
+      "title": "Raamovereenkomst reinigen en inspecteren riolering 2027 - 2031",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: afsluiter (with field word riolering)"
+    },
+    {
+      "publicationNumber": "759502-2026",
+      "contentHash": "a0a86f3050defec43cdbe418464772637119f4725f6e67bf05e579c3b819067d",
+      "title": "Aanleg riolering in de Plaatsstraat – Tollembeekstraat – Nieuwstraat (deel) (N272) in gecombineerd dossier met aanleg fietspaden op de verbinding Galmaarden – Tollembeek",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Core CPV 45232411 and field word(s): riolering"
+    },
+    {
+      "publicationNumber": "797198-2026",
+      "contentHash": "6d51a0eee82f78634d948f0d381e5c28f2f681fa65aed4380a58a7bea407f9a4",
+      "title": "Dijkversterking Helderse Zeewering",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: waterkering (with field word waterkering)"
+    },
+    {
+      "publicationNumber": "789326-2026",
+      "contentHash": "47dd228be5f54679e351a96ddf94eaefd1f663c15753531e293461ec57a3c67e",
+      "title": "26E30454 - CvO-Universität Oldenburg, Labor- und Bürogebäude Medizin; Infrastruktur Ingenieurbau",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: Regenrückhaltebecken (with field word Regenrückhaltebecken)"
+    },
+    {
+      "publicationNumber": "792585-2026",
+      "contentHash": "9f77a2860e5641a2f00315e4083a2176fd34edba819c504b8c51c7e73fcb881f",
+      "title": "Tiefbauarbeiten",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Core CPV 45232423, 45232420 and field word(s): Kläranlage"
+    },
+    {
+      "publicationNumber": "753800-2026",
+      "contentHash": "61a0e5ef87571499979444fc73c6e73fdc1373bf826f82e53d2ce810fda7730e",
+      "title": "Izegem, Kortrijksestraat, Schoolstraat en zijstraten",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Core CPV 45232411 and field word(s): riolering"
+    },
+    {
+      "publicationNumber": "807185-2026",
+      "contentHash": "4145f104a31c48f23b748beb19983225e477650c19d1cc96f95255169345c064",
+      "title": "Project 23.450/1 - ORB3006 - ORB3009 (W219077 & W219046 GIP-dossiers VMM) - Oostrozebeke, Riolering- en wegeniswerken in de Nieuwstraat, Leegstraat en Ter Priemstraat",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: gescheiden rioolstelsel (with field word afvalwater)"
+    },
+    {
+      "publicationNumber": "808320-2026",
+      "contentHash": "4988565a609ceaf0281b11de2e86cee9a3e86d60888e3f43a8c1f70d114935ae",
+      "title": "Dringende inwendige exploitatiewerken riolering met grondwerk",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Core CPV 45232400, 45232411 and field word(s): riolering"
+    },
+    {
+      "publicationNumber": "806406-2026",
+      "contentHash": "7aeb308d3f96c3cec713269c72746a7ffaa0f69efb77dd18ea30d96b4eed992b",
+      "title": "31216635: Beheersmaatregel zeedijk Walsoorden",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: waterkering (with field word waterkering)"
+    },
+    {
+      "publicationNumber": "753888-2026",
+      "contentHash": "33187a27c4a4a602c0fa3645d6ec913147d249606a65df267ce200e28839c874",
+      "title": "Onderhoud waterkeringen",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: waterkering (with field word waterkering)"
+    },
+    {
+      "publicationNumber": "801191-2026",
+      "contentHash": "7324466ea0004384c9084d7831a1debd0fc4dc847dbb1d5c4971dba3e25bad73",
+      "title": "Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: mechanische Vorreinigung, Messtechnik (with field word Kläranlage)"
+    },
+    {
+      "publicationNumber": "773128-2026",
+      "contentHash": "eca2ce837149de6433f3809bc96a1b9fcbc3a75bd9da178c6ea6d3724203ff91",
+      "title": "Neubau einer 4. Reinigungsstufe u. Kanalbetriebshof - Klärtechnische Ausrüstung",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: Überfallschwelle, Dekanter (with field word Abwasser)"
+    },
+    {
+      "publicationNumber": "764590-2026",
+      "contentHash": "1f9074a657ec4d5cc004b3722c3df7e4cd5f432f0b3cbdb38b1d8b693b9dccdd",
+      "title": "Ahlbachgruppe - Neubau der Kläranlage - Niederdruckgasbehälter",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: Abwasserreinigung (with field word Kläranlage)"
+    },
+    {
+      "publicationNumber": "773219-2026",
+      "contentHash": "768920b343ddfabc3a3cad535c15a125568281e8b43ee145113d4d18588b63c3",
+      "title": "Abwasseraufbereitungsanlage",
+      "split": "DEV",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: Fettabscheider (with field word Abwasser)"
+    },
+    {
+      "publicationNumber": "799383-2026",
+      "contentHash": "aa2c3b8a5849b55b1b919c7c818c5be074fac6a3685cd85efe0cae9f990f632c",
+      "title": "HWS Weiße Elster, Gera Zwötzen bis Gera Liebschwitz, Neubau Hochwasserschutzanlage links, BA 2.3",
+      "split": "TEST",
+      "stratum": "LIKELY_RELEVANT",
+      "reason": "Capability term(s) in text: Hochwasserschutz, Hochwasserschutzwand (with field word Hochwasserschutz)"
+    },
+    {
+      "publicationNumber": "797986-2026",
+      "contentHash": "40a8a4416bceeb9c0109b87b71d84536d32c3e067435054b787d763181171d68",
+      "title": "Biological and Microbiological Laboratory Equipment & Digital PCR",
+      "split": "DEV",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: Vacuum pump or lab equipment"
+    },
+    {
+      "publicationNumber": "808169-2026",
+      "contentHash": "8f5bf4817d430815ca6caec19fc489686deb4c3cc09dcb2e7ba367a10acd6e49",
+      "title": "Oberschule Stadtmitte, tom-Brok-Str. 15, 26386 Wilhelmshaven, Entwässerungsarbeiten",
+      "split": "TEST",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: School or other building works"
+    },
+    {
+      "publicationNumber": "780522-2026",
+      "contentHash": "3efbf97ea188bd500f46157fc3b625ce10545e43c2037a0d5c13495e18b1e483",
+      "title": "WWV/OND/D312/2026/1_ Groen- en netheidsonderhoud in het district D312 Kortrijk - gewestwegen",
+      "split": "DEV",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word and no core CPV code"
+    },
+    {
+      "publicationNumber": "764933-2026",
+      "contentHash": "cde643b01306313808055d16ccff2b8e8d8b03a374739af910dfbfd24677e782",
+      "title": "Umgestaltung Riedlinger Straße",
+      "split": "TEST",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word and no core CPV code"
+    },
+    {
+      "publicationNumber": "753744-2026",
+      "contentHash": "b4d9bb8f16497fe311af78e076011eb0fe84c7a55bb90327baf8503e67c6cf62",
+      "title": "Sanitäranlagen ATV DIN 18381",
+      "split": "DEV",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: School or other building works"
+    },
+    {
+      "publicationNumber": "778130-2026",
+      "contentHash": "463edc599a2babdaaff8d813d9d08230f1f5a5da34b741bf2d409ff68895c42e",
+      "title": "Erweiterung des Umspannwerkes in Albig",
+      "split": "TEST",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: Heating, electrical or sanitary building services"
+    },
+    {
+      "publicationNumber": "773082-2026",
+      "contentHash": "5d114890c45c64f7cce16ad4e44ea8728d3090b249f3236fb1501ad5c3de25d8",
+      "title": "Bludenz; Adaptierung Ausfahrt Richtung Arlberg; Bau - Baumeisterarbeiten Hauptbaumaßnahmen",
+      "split": "DEV",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: School or other building works"
+    },
+    {
+      "publicationNumber": "759887-2026",
+      "contentHash": "20154b8771a196f899577dee959e07bf0b237ff511986ffd0c60fd5c25073c2a",
+      "title": "VG - Werke - Kanalinspektionsarbeiten",
+      "split": "TEST",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word and no core CPV code"
+    },
+    {
+      "publicationNumber": "790719-2026",
+      "contentHash": "9f82df29cec9933241be55543530e6842008bcdde3e102f950b3892d68538078",
+      "title": "BM-FHKW Kufstein - Anlagentechnik",
+      "split": "DEV",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: Heating, electrical or sanitary building services"
+    },
+    {
+      "publicationNumber": "807371-2026",
+      "contentHash": "33def7974f4d55515488926e104ee4e87562ca1ad191d634e8499406ac92aebe",
+      "title": "Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+      "split": "TEST",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: Chemical / mobile toilets"
+    },
+    {
+      "publicationNumber": "799846-2026",
+      "contentHash": "24daf738afe871e022225d357a1a8079bd9fe593922f0df28dcbd6457e9bee5e",
+      "title": "Außenanlagen",
+      "split": "DEV",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: Heating, electrical or sanitary building services"
+    },
+    {
+      "publicationNumber": "767420-2026",
+      "contentHash": "c8f0fdce0116b035861aa293e32bbf5624c18f708b09ff7843b9b4c10c8c49d1",
+      "title": "Canal de l'Espierres - stabilisation des berges et travaux annexes",
+      "split": "TEST",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word and no core CPV code"
+    },
+    {
+      "publicationNumber": "786799-2026",
+      "contentHash": "43c978a27ab37c29a0761e5e06b52d255e1f79d559d8af9fa361b90a40d153f6",
+      "title": "TWL Altbach",
+      "split": "DEV",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word and no core CPV code"
+    },
+    {
+      "publicationNumber": "791692-2026",
+      "contentHash": "90015bc47f9d08b6a11815afb3d6a4a8500f5464362964942f1612543c454ed0",
+      "title": "Abfallentsorgung für alle Standorte der Lahn-Dill-KLliniken GmbH",
+      "split": "TEST",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word and no core CPV code"
+    },
+    {
+      "publicationNumber": "762054-2026",
+      "contentHash": "7862013eb7633c941156792dc3f07234ff08882e85a5d71bff31630216eb87f5",
+      "title": "BL 548 Umbau der Maste 1404-1406 in eine 110-kV-Gemeinschaftsleitung (VE6212) für das Infrastrukturprojekt Regionaltangente West (RTW)",
+      "split": "DEV",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word and no core CPV code"
+    },
+    {
+      "publicationNumber": "791519-2026",
+      "contentHash": "fbef64a074bb15394c916a57260cf4f41e51087560716ee15fb19febd826877a",
+      "title": "410/420 Sanitär und Heizung",
+      "split": "TEST",
+      "stratum": "CLEARLY_IRRELEVANT_LOOKING",
+      "reason": "No capability or field word; CPV noise: School or other building works"
+    },
+    {
+      "publicationNumber": "760339-2026",
+      "contentHash": "916d6c4bb808b1c138dd33dc58a00b1e9e284285f799612401cf32cfc04cf831",
+      "title": "ARA Thurau, Ausrüstung Biologie",
+      "split": "DEV",
+      "stratum": "AMBIGUOUS",
+      "reason": "Core CPV 45252130 but no field or capability word"
+    },
+    {
+      "publicationNumber": "772342-2026",
+      "contentHash": "9e838047efa467de294889c83bdb22446af9bb26a11c07c0b1422c20043d379e",
+      "title": "B 454 OD Neukirchen",
+      "split": "TEST",
+      "stratum": "AMBIGUOUS",
+      "reason": "One capability term without field context: Mischwasserkanalisation"
+    },
+    {
+      "publicationNumber": "793605-2026",
+      "contentHash": "5eae37fb0facf820e49da39b9dc75e258d59dded280df43b968951938f9b657e",
+      "title": "VE05_3 Trasse Filtrationsgebäude bis Hochbehälter Wehlet",
+      "split": "DEV",
+      "stratum": "AMBIGUOUS",
+      "reason": "One capability term without field context: Desinfektion"
+    },
+    {
+      "publicationNumber": "793444-2026",
+      "contentHash": "6bdc47abf1419b3ccb18aff00d62d846f4afa699ade298b7d87edcc86f2f61d9",
+      "title": "Landschaftsbauarbeiten 3. BA - Umbau und Erweiterung der Regenbogenschule mit Mensa in Seelze",
+      "split": "TEST",
+      "stratum": "AMBIGUOUS",
+      "reason": "One capability term without field context: Schütz"
+    },
+    {
+      "publicationNumber": "786546-2026",
+      "contentHash": "02c674defc21f319350ac2136a77b7758de7428ca1ca83074535c78c69d3fbf3",
+      "title": "Pumps and valves",
+      "split": "DEV",
+      "stratum": "AMBIGUOUS",
+      "reason": "Field word(s) only, no product named: sewage"
+    },
+    {
+      "publicationNumber": "810500-2026",
+      "contentHash": "d2c56a22a5c7756f285faeac36b49476f9b5ece168af34b0e5a5b78eb17c1eab",
+      "title": "Construction de la Station d'épuration de Strée",
+      "split": "TEST",
+      "stratum": "AMBIGUOUS",
+      "reason": "Core CPV 45252100 but no field or capability word"
+    },
+    {
+      "publicationNumber": "758423-2026",
+      "contentHash": "e3df4de30c1860b79cf54731d99ce29bef90552520b7ebd4db826b9423b4f2ff",
+      "title": "Komplexsanierung Talsperre Quitzdorf, TO3, M3.16_Schadensbeseitigung Reichendorfer Damm",
+      "split": "DEV",
+      "stratum": "AMBIGUOUS",
+      "reason": "One capability term without field context: Stauraum"
+    },
+    {
+      "publicationNumber": "755027-2026",
+      "contentHash": "98318589c145fe586c63a787f64826bcfd6644c44d8fc89eae5d2bfcad587e78",
+      "title": "Bauleistungen zur Entflechtung der Mischwasserströme im Borbecker Mühlenbach und der Berne.",
+      "split": "TEST",
+      "stratum": "AMBIGUOUS",
+      "reason": "Core CPV 45232400 but no field or capability word"
+    },
+    {
+      "publicationNumber": "790890-2026",
+      "contentHash": "ace08fef17e937c3923425766633d31aa99dce2f207cc924da628a03d0191eb3",
+      "title": "Umweltbundesamt - Herrichtung 2. Dienstsitz - Tiefbau in Außenanlagen - Vergabe 1186/2026",
+      "split": "DEV",
+      "stratum": "AMBIGUOUS",
+      "reason": "Core CPV 45232400 but no field or capability word"
+    },
+    {
+      "publicationNumber": "754854-2026",
+      "contentHash": "401ddbd2e4dbc47a2b49a17dbe892866240add748354b2b9a7107efb685cb4f5",
+      "title": "Teilneubau Heinrich-Grupe-Schule 37124 Rosdorf - Sanitärarbeiten Wasser Abwasser Toiletten Waschbecken Rohrleitungen",
+      "split": "TEST",
+      "stratum": "AMBIGUOUS",
+      "reason": "Field word(s) only, no product named: Abwasser"
+    },
+    {
+      "publicationNumber": "795181-2026",
+      "contentHash": "64bc7e8849a0b98461b18c9338e6735f7d36ce7fd28c539fb06492db2afedde7",
+      "title": "VE05_1 Trasse Lohmühle bis Hochbehälter Primstal",
+      "split": "DEV",
+      "stratum": "AMBIGUOUS",
+      "reason": "One capability term without field context: Desinfektion"
+    },
+    {
+      "publicationNumber": "763953-2026",
+      "contentHash": "6b497279fec0c079d82098561d6f8366793aafae05999c7e5a74cfd93c786838",
+      "title": "HB Lewerberg III - Neubau: Los 3 - EMSR-Technik",
+      "split": "TEST",
+      "stratum": "AMBIGUOUS",
+      "reason": "Only a short abbreviation matched: BMA"
+    }
+  ],
+  "syntheticSanityCheck": {
+    "note": "The SYNTHETIC fixtures are a sanity check only. They are never part of the dataset or the metrics.",
+    "sourceIds": [
+      "SYN-001",
+      "SYN-002",
+      "SYN-003",
+      "SYN-004",
+      "SYN-005",
+      "SYN-006",
+      "SYN-007",
+      "SYN-008",
+      "SYN-009",
+      "SYN-010"
+    ]
+  },
+  "recordsFile": "dataset-v1-records.json"
+}
