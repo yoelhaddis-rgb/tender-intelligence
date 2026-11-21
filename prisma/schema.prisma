@@ -1,0 +1,176 @@
+// Tender Intelligence: local prototype database (SQLite).
+// AI output and human decisions are stored in separate tables on purpose.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// One public or uploaded tender notice.
+model Tender {
+  id              String    @id @default(cuid())
+  /// "TED" | "UPLOAD" | "SYNTHETIC"
+  source          String
+  /// Original identifier at the source (TED publication number, file hash, fixture id).
+  sourceId        String
+  /// "REAL_PUBLIC" | "SYNTHETIC". Synthetic data is always labelled in the UI.
+  dataCategory    String    @default("REAL_PUBLIC")
+  title           String
+  description     String    @default("")
+  buyerName       String?
+  buyerCountry    String?
+  /// JSON array of CPV codes, e.g. ["45232400"]
+  cpvCodes        String    @default("[]")
+  noticeType      String?
+  language        String?
+  publicationDate DateTime?
+  deadline        DateTime?
+  estimatedValue  Float?
+  currency        String?
+  sourceUrl       String?
+  /// Text that is sent to the analysis (normalised, length-limited).
+  analysisText    String    @default("")
+  /// SHA-256 of analysisText; analyses are tied to this so stale results are visible.
+  contentHash     String
+  /// Raw source record (JSON) for traceability.
+  rawJson         String?
+  importBatchId   String?
+  importedAt      DateTime  @default(now())
+
+  importBatch ImportBatch?     @relation(fields: [importBatchId], references: [id])
+  analyses    Analysis[]
+  decisions   ReviewDecision[]
+  labels      EvalLabel[]
+
+  @@unique([source, sourceId])
+  @@index([publicationDate])
+  @@index([deadline])
+}
+
+/// One import run (TED query, upload, fixture load).
+model ImportBatch {
+  id           String    @id @default(cuid())
+  source       String
+  /// JSON of the query / parameters used.
+  query        String    @default("{}")
+  requestedMax Int       @default(0)
+  fetched      Int       @default(0)
+  created      Int       @default(0)
+  duplicates   Int       @default(0)
+  /// JSON array of error messages.
+  errors       String    @default("[]")
+  /// "RUNNING" | "DONE" | "FAILED" | "PARTIAL"
+  status       String    @default("RUNNING")
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+
+  tenders Tender[]
+}
+
+/// One machine assessment of one tender (LLM, keyword baseline or semantic similarity).
+model Analysis {
+  id              String   @id @default(cuid())
+  tenderId        String
+  /// "LLM" | "KEYWORD" | "SEMANTIC"
+  method          String
+  provider        String?
+  model           String?
+  promptVersion   String?
+  catalogVersion  String?
+  /// contentHash of the tender text that was analysed.
+  sourceHash      String
+  /// "OK" | "INVALID_OUTPUT" | "ERROR" | "SKIPPED_BUDGET"
+  status          String
+  /// "HIGH" | "MEDIUM" | "LOW" | "INSUFFICIENT_INFO"
+  priority        String?
+  /// "DIRECT" | "INDIRECT" | "NONE" | "UNKNOWN"
+  opportunityType String?
+  suggestedBrand  String?
+  /// Full validated structured output (JSON).
+  output          String   @default("{}")
+  inputTokens     Int?
+  outputTokens    Int?
+  costEur         Float?
+  /// Where the price per token came from, e.g. "ai.google.dev/gemini-api/docs/pricing (2026-11-21)".
+  rateSource      String?
+  durationMs      Int?
+  errorMessage    String?
+  /// true when the row was loaded from a recorded demo file instead of a live call.
+  isRecorded      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  tender Tender @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+
+  /// Idempotency: the same tender text, method, model and prompt is analysed once.
+  @@unique([tenderId, method, model, promptVersion, sourceHash])
+  @@index([tenderId, createdAt])
+}
+
+/// A human review decision. Never written by the AI.
+model ReviewDecision {
+  id        String   @id @default(cuid())
+  tenderId  String
+  /// "POTENTIALLY_RELEVANT" | "NEEDS_INVESTIGATION" | "NOT_RELEVANT"
+  decision  String
+  note      String   @default("")
+  reviewer  String   @default("Prototype user")
+  createdAt DateTime @default(now())
+
+  tender Tender @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+
+  @@index([tenderId, createdAt])
+}
+
+/// Evaluation label for one tender in the fixed evaluation dataset.
+model EvalLabel {
+  id             String    @id @default(cuid())
+  tenderId       String    @unique
+  /// "DEV" | "TEST"
+  split          String
+  /// "WORTH_REVIEWING" | "NOT_RELEVANT" | "UNSURE"; null until a human has decided.
+  label          String?
+  /// Label proposed by the assistant, shown to the human as a suggestion only.
+  suggestedLabel String?
+  rationale      String    @default("")
+  /// JSON array of evidence snippets.
+  evidence       String    @default("[]")
+  labeler        String?
+  /// "SUGGESTED" | "CONFIRMED" | "CHANGED"
+  reviewStatus   String    @default("SUGGESTED")
+  labeledAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  tender Tender @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+}
+
+/// A saved evaluation run with its configuration and computed metrics.
+model EvalRun {
+  id             String    @id @default(cuid())
+  /// "KEYWORD" | "SEMANTIC" | "LLM"
+  method         String
+  /// JSON: model, prompt version, thresholds, dataset version, split.
+  config         String
+  datasetVersion String
+  split          String
+  /// JSON: tp, tn, fp, fn, precision, recall, f1, n, excludedUnsure ...
+  metrics        String    @default("{}")
+  /// JSON array: per-tender prediction vs label.
+  results        String    @default("[]")
+  inputTokens    Int?
+  outputTokens   Int?
+  costEur        Float?
+  durationMs     Int?
+  startedAt      DateTime  @default(now())
+  finishedAt     DateTime?
+}
+
+/// Simple key/value settings (mode, provider, model, limits).
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
