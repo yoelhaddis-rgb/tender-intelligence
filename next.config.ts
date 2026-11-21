@@ -5,6 +5,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
+  // The read-only online demo reads this bundled copy of the database (see src/lib/db/client.ts).
+  outputFileTracingIncludes: {
+    "/**": ["./prisma/demo/demo.sqlite"],
+  },
   turbopack: {
     rules: {
       "*.css": {

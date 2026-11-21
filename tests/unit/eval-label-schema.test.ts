@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { labelInputSchema, LABEL_NOTE_MAX, reviewStatusFor } from "@/lib/evaluation/schema";
 
 describe("labelInputSchema", () => {
-  const ok = { revision: 0, contentHash: "1".repeat(64), tenderId: "abc", datasetVersion: "v1", label: "WORTH_REVIEWING", labeler: " Yoel ", note: " fits " };
+  const ok = { revision: 0, contentHash: "1".repeat(64), tenderId: "abc", datasetVersion: "v1", label: "WORTH_REVIEWING", labeler: " Alex ", note: " fits " };
 
   it("accepts a valid label and trims text", () => {
-    expect(labelInputSchema.parse(ok)).toEqual({ revision: 0, contentHash: "1".repeat(64), tenderId: "abc", datasetVersion: "v1", label: "WORTH_REVIEWING", labeler: "Yoel", note: "fits" });
+    expect(labelInputSchema.parse(ok)).toEqual({ revision: 0, contentHash: "1".repeat(64), tenderId: "abc", datasetVersion: "v1", label: "WORTH_REVIEWING", labeler: "Alex", note: "fits" });
     expect(labelInputSchema.parse({ ...ok, note: undefined }).note).toBe("");
   });
 

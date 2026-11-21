@@ -1,0 +1,16 @@
+# Never upload local data or secrets to the online demo.
+.env*
+!.env.example
+prisma/*.db
+prisma/*.db-*
+prisma/*.bak*
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.bak*
+*.recordings.json
+.playwright-mcp
+node_modules
+.next
+# The demo database is the only data file the demo needs.
+!prisma/demo/demo.sqlite
