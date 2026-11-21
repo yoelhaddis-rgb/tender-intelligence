@@ -10,14 +10,15 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "DATABASE_URL=file:./prisma/e2e.db TED_FIXTURE_MODE=1 playwright test --workers=1",
     "db:migrate": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "db:seed": "tsx prisma/seed.ts",
+    "import:ted": "tsx scripts/import-ted.ts",
     "demo:reset": "tsx prisma/seed.ts --reset-decisions",
-    "pretest:e2e": "prisma migrate deploy && npm run demo:reset"
+    "pretest:e2e": "DATABASE_URL=file:./prisma/e2e.db prisma migrate deploy && DATABASE_URL=file:./prisma/e2e.db npm run demo:reset"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
