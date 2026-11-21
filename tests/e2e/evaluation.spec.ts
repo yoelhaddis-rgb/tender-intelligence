@@ -59,6 +59,7 @@ test("labelling is blind first: the hint appears only after choosing, then a lab
   await card.getByRole("button", { name: "Show English" }).click();
   const firstTitle = await card.getByRole("heading", { level: 2 }).innerText();
 
+  await page.getByLabel("Your name").fill("Test labeller");
   await card.getByRole("button", { name: /Not relevant/ }).click();
   await expect(page.getByTestId("label-progress")).toHaveText("1 of 24 labelled");
   // After choosing: the same notice stays, and the hint is shown for comparison.

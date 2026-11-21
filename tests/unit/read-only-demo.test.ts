@@ -3,7 +3,11 @@ import { READ_ONLY_MESSAGE, readOnlyDemo } from "@/lib/demo";
 import { saveDecision } from "@/lib/review/actions";
 import { submitImport } from "@/app/import/actions";
 import { db } from "@/lib/db/client";
+import { evaluationLabelingEnabled } from "@/lib/evaluation/label-access";
+import { localAnalysisEnabled } from "@/lib/ai/local-analysis";
+import { headers } from "next/headers";
 
+vi.mock("next/headers", () => ({ headers: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({
   db: { tender: { findUnique: vi.fn() }, reviewDecision: { create: vi.fn() } },
@@ -62,4 +66,18 @@ it.each(demoEnvs)("does not preview or import valid TED settings when %s=%s", as
   }
   expect(previewTedImport).not.toHaveBeenCalled();
   expect(runTedImport).not.toHaveBeenCalled();
+});
+
+it.each(demoEnvs)("turns off labelling and recorded analysis when %s=%s", async (name, value) => {
+  vi.stubEnv("VERCEL", "");
+  vi.stubEnv("DEMO_READ_ONLY", "");
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("APP_MODE", "recorded");
+  vi.stubEnv("LOCAL_EVAL_LABELING", "1");
+  vi.mocked(headers).mockResolvedValue(new Headers({ host: "localhost:3000" }));
+  expect(evaluationLabelingEnabled()).toBe(true);
+  expect(await localAnalysisEnabled()).toBe(true);
+  vi.stubEnv(name, value);
+  expect(evaluationLabelingEnabled()).toBe(false);
+  expect(await localAnalysisEnabled()).toBe(false);
 });

@@ -1,5 +1,6 @@
 import "server-only";
+import { readOnlyDemo } from "@/lib/demo";
 
 export function evaluationLabelingEnabled(): boolean {
-  return !process.env.VERCEL && process.env.LOCAL_EVAL_LABELING === "1";
+  return !readOnlyDemo() && process.env.LOCAL_EVAL_LABELING === "1";
 }
