@@ -45,6 +45,7 @@ model Tender {
   analyses    Analysis[]
   decisions   ReviewDecision[]
   labels      EvalLabel[]
+  translations NoticeTranslation[]
 
   @@unique([source, sourceId])
   @@index([publicationDate])
@@ -127,6 +128,8 @@ model ReviewDecision {
 
 /// Evaluation label for one tender in the fixed evaluation dataset.
 model EvalLabel {
+  firstEnglish String?
+  firstReadOriginal Boolean?
   id             String    @id @default(cuid())
   tenderId       String
   /// "DEV" | "TEST"
@@ -236,4 +239,16 @@ model AiCall {
   durationMs        Int?
   createdAt         DateTime @default(now())
   settledAt         DateTime?
+}
+
+
+/// One local translation job per immutable source revision. Null text means in progress.
+model NoticeTranslation {
+  tenderId String
+  sourceHash String
+  title String?
+  description String?
+  model String
+  tender Tender @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  @@id([tenderId, sourceHash])
 }

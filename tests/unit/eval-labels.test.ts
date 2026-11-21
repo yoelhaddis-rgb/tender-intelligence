@@ -80,6 +80,20 @@ describe("finding 4: blind first label", () => {
     expect(row.suggestedLabel).toBe("WORTH_REVIEWING");
   });
 
+  it("rejects a stale translation and keeps the first blind wording after a correction", async () => {
+    const data = { tenderId, sourceHash: input("UNSURE").contentHash, model: "fixture", title: "Recorded title", description: "Recorded description" };
+    await db.noticeTranslation.create({ data });
+    expect((await saveLabel(db, input("UNSURE"))).ok).toBe(false);
+    const [item] = (await queries.getLabelingData()).items;
+    expect(item.suggestion).toBeNull();
+    expect((await saveLabel(db, { ...input("UNSURE"), englishDigest: item.englishDigest })).ok).toBe(true);
+    await db.noticeTranslation.updateMany({ data: { title: "Corrected title" } });
+    const [pinned] = (await queries.getLabelingData()).items;
+    expect(pinned.english).toEqual(item.english);
+    expect((await db.evalLabel.findFirstOrThrow()).firstReadOriginal).toBe(false);
+    expect((await saveLabel(db, { ...input("NOT_RELEVANT", 1), englishDigest: item.englishDigest })).ok).toBe(true);
+  });
+
   it("accepts exactly one concurrent first decision", async () => {
     const results = await Promise.all([saveLabel(db, input("UNSURE")), saveLabel(db, input("NOT_RELEVANT"))]);
     expect(results.filter(result => result.ok)).toHaveLength(1);

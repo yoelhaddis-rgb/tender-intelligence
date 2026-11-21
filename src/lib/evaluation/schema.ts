@@ -9,6 +9,8 @@ export const LABELER_MAX = 60;
 /** Input rules for saving one human evaluation label. */
 export const labelInputSchema = z.object({
   contentHash: z.string().regex(/^[0-9a-f]{64}$/),
+  englishDigest: z.string().regex(/^[0-9a-f]{64}$/).nullable().optional(),
+  readOriginal: z.boolean().optional(),
   revision: z.number().int().nonnegative(),
   tenderId: z.string().trim().min(1, { error: "The notice is missing." }).max(100),
   datasetVersion: z.string().trim().min(1, { error: "The dataset version is missing." }).max(40),

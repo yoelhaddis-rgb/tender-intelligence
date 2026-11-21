@@ -25,7 +25,8 @@
     "eval:analyze": "tsx --conditions=react-server scripts/eval-analyze.ts",
     "eval:run": "tsx --conditions=react-server scripts/eval-run.ts",
     "eval:seed-test": "tsx scripts/eval-seed-test.ts",
-    "eval:embed": "tsx --conditions=react-server scripts/eval-embed.ts"
+    "eval:embed": "tsx --conditions=react-server scripts/eval-embed.ts",
+    "translate": "tsx --conditions=react-server scripts/translate.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

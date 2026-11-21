@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "@playwright/test";
 
 // TEST DATA ONLY: scripts/eval-seed-test.ts creates 24 fake "E2E TEST" notices in the e2e database
@@ -9,8 +10,27 @@ const run = (method = "all", split = "all") =>
   spawnSync("npx", ["tsx", "--conditions=react-server", "scripts/eval-run.ts", "--method", method, "--split", split], { env, encoding: "utf8" });
 
 test.describe.configure({ mode: "serial" });
-test.beforeAll(() => seed("--setup"));
+test.beforeAll(() => {
+  seed("--setup");
+  execFileSync("npm", ["run", "translate", "--", "--limit", "1"], {
+    env: { ...env, AI_PROVIDER: "gemini", AI_MODEL: "gemini-3.1-flash-lite", AI_RECORDINGS_FILE: "tests/fixtures/translation-synthetic.json" },
+    stdio: "pipe",
+  });
+});
 test.afterAll(() => seed("--cleanup"));
+
+test("detail opens in English and switches both fields to their source", async ({ page }) => {
+  const db = new DatabaseSync("prisma/e2e.db", { readOnly: true });
+  const row = db.prepare("SELECT id FROM Tender WHERE sourceId = 'E2E-DEV-1'").get()!;
+  db.close();
+  await page.goto(`/tenders/${row.id}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wastewater plant expansion");
+  await expect(page.getByRole("heading", { name: "English (machine translation)", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "English (machine translation)" }).locator("mark")).toHaveCount(0);
+  await page.getByRole("link", { name: "Show original text" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Membranbelebungsanlage");
+  await expect(page.getByRole("heading", { name: "Original notice" })).toBeVisible();
+});
 
 test("evaluation shows the empty state before any run", async ({ page }) => {
   await page.goto("/evaluation");
@@ -32,6 +52,11 @@ test("labelling is blind first: the hint appears only after choosing, then a lab
   await expect(card.getByText("Word-based hint:")).toHaveCount(0);
   await expect(card.locator("mark")).toHaveCount(0);
   await expect(card.getByText(/Suggested/)).toHaveCount(0);
+  await expect(card.getByRole("heading", { level: 2 })).toHaveText("Wastewater plant expansion");
+  await expect(card.getByTestId("notice-text")).toContainText("membrane bioreactor");
+  await card.getByRole("button", { name: "Show original text" }).click();
+  await expect(card.getByTestId("notice-text")).toContainText("Membranbelebungsanlage");
+  await card.getByRole("button", { name: "Show English" }).click();
   const firstTitle = await card.getByRole("heading", { level: 2 }).innerText();
 
   await card.getByRole("button", { name: /Not relevant/ }).click();

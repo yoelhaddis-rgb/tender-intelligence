@@ -1,3 +1,4 @@
+import { TRANSLATION_CALL_KEY_MARKER } from "@/lib/translation/version";
 import { db } from "@/lib/db/client";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,11 @@ export default async function UsagePage() {
       id: true, method: true, startedAt: true, finishedAt: true, inputTokens: true, outputTokens: true, costEur: true,
     } }),
   ]);
+  const liveRows = calls.map(call => ({
+      ...call, translation: call.analysisKey.includes(TRANSLATION_CALL_KEY_MARKER), date: call.createdAt, label: call.model + " · " + call.tenderId,
+      status: ({ SETTLED: "Complete", RESERVED: "Pending", FAILED_UNKNOWN_CHARGE: "Charge unknown", FAILED_NO_CHARGE: "Failed without charge" })[call.status] ?? call.status,
+      costEur: ["SETTLED", "FAILED_NO_CHARGE"].includes(call.status) ? call.costEur : null,
+    }));
   return <article className="report">
     <h1>Usage &amp; costs</h1>
     <p>Live token counts come from the provider. Costs use those counts, the recorded rates and the server’s billing settings. Free calls can have a zero cost. Replaying an answer adds no live usage.</p>
@@ -40,11 +46,8 @@ export default async function UsagePage() {
       ...run, date: run.createdAt, label: [run.model, run.tenderId].filter(Boolean).join(" · "),
       status: (run.provider === "fixture" ? "Simulated fixture · " : run.isRecorded ? "Replay · " : "Live · ") + run.status,
     }))} />
-    <UsageTable title="Live analysis calls" rows={calls.map(call => ({
-      ...call, date: call.createdAt, label: call.model + " · " + call.tenderId,
-      status: ({ SETTLED: "Complete", RESERVED: "Pending", FAILED_UNKNOWN_CHARGE: "Charge unknown", FAILED_NO_CHARGE: "Failed without charge" })[call.status] ?? call.status,
-      costEur: ["SETTLED", "FAILED_NO_CHARGE"].includes(call.status) ? call.costEur : null,
-    }))} />
+    <UsageTable title="Live analysis calls" rows={liveRows.filter(row => !row.translation)} />
+    <UsageTable title="Live translation calls" rows={liveRows.filter(row => row.translation)} />
     <UsageTable title="Evaluation runs" rows={runs.map(run => ({
       ...run, date: run.startedAt, label: run.method, status: run.finishedAt ? "Finished" : "In progress",
     }))} />

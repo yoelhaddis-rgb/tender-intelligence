@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db/client";
 import { getAiConfig } from "@/lib/ai/config";
 import { measuredUnitCost } from "@/lib/business-case/model";
+import { TRANSLATION_CALL_KEY_MARKER } from "@/lib/translation/version";
 import Calculator from "./Calculator";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const metadata = { title: "Business case · Tender Intelligence" };
 export default async function BusinessCasePage() {
   const { provider, model } = getAiConfig();
   const rows = await db.aiCall.findMany({
-    where: { provider, model },
+    where: { provider, model, NOT: { analysisKey: { contains: TRANSLATION_CALL_KEY_MARKER } } },
     select: { tenderId: true, status: true, costEur: true },
   });
   return <article className="report">

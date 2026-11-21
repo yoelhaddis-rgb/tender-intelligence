@@ -34,6 +34,8 @@ type LoadedItem = {
   latestLabel: string | null;
   labelChanges: number;
   firstLabelProvenance: string | null;
+  firstEnglish?: string | null;
+  firstReadOriginal?: boolean | null;
   firstContentHash: string | null;
   /** Effective status: TEXT_CHANGED when the label was given on another text than the current one. */
   reviewStatus: string;
@@ -65,7 +67,7 @@ function toItems(datasetVersion: string, rows: Awaited<ReturnType<typeof loadRow
       contentHash: l.tender.contentHash,
       split: l.split,
       label: scoringLabel(l, l.tender.contentHash),
-      latestLabel: l.label, labelChanges: l.labelChanges, firstContentHash: l.firstContentHash, firstLabelProvenance: l.firstLabelProvenance,
+      firstEnglish: l.firstEnglish, firstReadOriginal: l.firstReadOriginal, latestLabel: l.label, labelChanges: l.labelChanges, firstContentHash: l.firstContentHash, firstLabelProvenance: l.firstLabelProvenance,
       firstLabel: l.firstLabel,
       reviewStatus: effectiveReviewStatus(l, l.tender.contentHash),
       labeler: l.labeler,
@@ -81,7 +83,7 @@ function base(i: LoadedItem): Omit<ItemResult, "predicted" | "detail"> {
 function frozenLabel(i: LoadedItem, splits: readonly string[]): SnapshotLabel {
   return {
     tenderId: i.tenderId, publicationNumber: i.publicationNumber, title: i.title, sourceUrl: i.sourceUrl, split: i.split,
-    latestLabel: i.latestLabel, labelChanges: i.labelChanges, firstContentHash: i.firstContentHash, firstLabelProvenance: i.firstLabelProvenance,
+    firstEnglish: i.firstEnglish, firstReadOriginal: i.firstReadOriginal, latestLabel: i.latestLabel, labelChanges: i.labelChanges, firstContentHash: i.firstContentHash, firstLabelProvenance: i.firstLabelProvenance,
     label: i.label, firstLabel: i.firstLabel, reviewStatus: i.reviewStatus, labeler: i.labeler, note: i.note,
     labeledContentHash: i.labeledContentHash, contentHash: i.contentHash, counted: splits.includes(i.split) && isScorable(i),
   };

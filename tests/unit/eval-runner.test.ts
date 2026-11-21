@@ -106,6 +106,9 @@ describe("finding 1: every method needs a current prediction for every scorable 
 
 describe("finding 2: one snapshot per eval:run", () => {
   it("gives all method runs of both splits the same snapshot id and freezes the labels", async () => {
+    const tenderId = ids[fakeNotice("DEV", 0).sourceId];
+    const firstEnglish = JSON.stringify({ title: { text: "Synthetic English title", source: "machine" }, description: null });
+    await db.evalLabel.updateMany({ where: { tenderId }, data: { firstEnglish, firstReadOriginal: false } });
     const { snapshotId, runs } = await run();
     expect(runs.length).toBe(10); // 5 variants x 2 splits
     expect(new Set(runs.map((r) => r.config.snapshotId))).toEqual(new Set([snapshotId]));
@@ -114,6 +117,9 @@ describe("finding 2: one snapshot per eval:run", () => {
     expect(snap.runs).toHaveLength(10);
     const labels = JSON.parse(snap.labels) as SnapshotLabel[];
     expect(labels).toHaveLength(24);
+    expect(labels.find(l => l.tenderId === tenderId)).toMatchObject({
+      firstEnglish, firstReadOriginal: false, title: fakeNotice("DEV", 0).title,
+    });
     expect(labels.every((l) => l.counted && l.labeledContentHash === l.contentHash)).toBe(true);
   });
 

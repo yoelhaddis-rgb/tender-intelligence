@@ -3,13 +3,13 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { CATALOG, CATALOG_VERSION } from "@/lib/catalog";
 import type { Capability } from "@/lib/catalog/schema";
 import { getAiConfig, type AiConfig } from "./config";
-import { costUsd, costEur, estimateCallEur, reserveCall, roundEur } from "./cost";
+import { costEur, roundEur } from "./cost";
+import { BudgetLimitError, meteredCall } from "./metered-call";
 import { verifyEvidence } from "./evidence";
 import { buildPrompt, buildRepairMessage, PROMPT_VERSION } from "./prompt";
 import {
   createProvider,
   withRetries,
-  ProviderError,
   recordingKey,
   redactSecrets,
   type AnalysisProvider,
@@ -18,8 +18,6 @@ import {
 } from "./providers";
 import { getRate, rateSourceLabel } from "./rates";
 import { parseAnalysisOutput, PROVIDER_JSON_SCHEMA, type AnalysisOutput } from "./schema";
-
-class BudgetLimitError extends Error {}
 
 export const METHOD_LLM = "LLM";
 /** Output limit per call. Also used as the worst case in the budget estimate. */
@@ -235,37 +233,11 @@ async function runTenderAnalysis(tenderId: string, opts: AnalyzeOptions): Promis
     try {
       const result = await withRetries(async () => {
         if (isRecorded || !rate) return provider.analyze(request);
-        const bytes = Buffer.byteLength(JSON.stringify(request));
-        const estimate = estimateCallEur(bytes, MAX_OUTPUT_TOKENS, rate, usdToEur);
         const call = { tenderId, analysisKey: key, provider: provider.id, model, attempt: dispatches + 1 };
-        const id = await reserveCall(db, call, estimate, config.budgetCapEur);
-        if (!id) throw new BudgetLimitError("Budget cap reached. Remaining funds cannot cover the next call.");
-
-        // Unknown paid usage (including a timeout or crash) leaves the full reservation in place.
-        dispatches++;
-        try {
-          const answer = await provider.analyze(request);
-          if (![answer.inputTokens, answer.outputTokens].every(n => Number.isSafeInteger(n) && n >= 0)) {
-            throw new Error("Provider returned incomplete token usage.");
-          }
-          const equivalent = costUsd(answer.inputTokens, answer.outputTokens, rate) * usdToEur;
-          await db.aiCall.update({ where: { id, status: "RESERVED" }, data: {
-            status: "SETTLED", settledAt: new Date(), paidEquivalentEur: equivalent,
-            costEur: paysMoney ? equivalent : 0, inputTokens: answer.inputTokens,
-            outputTokens: answer.outputTokens, durationMs: answer.durationMs,
-          } });
-          return answer;
-        } catch (error) {
-          const rejected = error instanceof ProviderError && error.status !== undefined
-            && [400, 401, 403, 404, 429].includes(error.status);
-          const uncertain = paysMoney && !rejected;
-          await db.aiCall.updateMany({ where: { id, status: "RESERVED" }, data: {
-            status: uncertain ? "FAILED_UNKNOWN_CHARGE" : "FAILED_NO_CHARGE",
-            settledAt: new Date(),
-          } });
-          if (uncertain) throw new Error("Provider charge is unknown. Its budget reservation was retained.", { cause: error });
-          throw error;
-        }
+        return meteredCall(db, call, request, rate, usdToEur, config.budgetCapEur, paysMoney, () => {
+          dispatches++;
+          return provider.analyze(request);
+        });
       }, { retries: MAX_PROVIDER_REQUESTS - dispatches - 1 });
       inputTokens += result.inputTokens;
       outputTokens += result.outputTokens;

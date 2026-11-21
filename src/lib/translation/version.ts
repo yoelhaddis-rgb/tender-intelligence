@@ -1,0 +1,3 @@
+export const TRANSLATION_PROMPT_VERSION = "translate-v1";
+
+export const TRANSLATION_CALL_KEY_MARKER = `:${TRANSLATION_PROMPT_VERSION}:`;

@@ -182,3 +182,13 @@ These numbers describe cost and behaviour of the runs on 2026-11-21 (all **measu
 - **Anchoring:** suggestions use the same catalog terms as the keyword method. The first label is blind and kept,
   but a person can still change it after seeing the hint.
 - **Threshold tuning on 24 DEV notices** is noisy; the semantic result can change a lot with another split.
+
+### Reading English notices
+
+The labels page and tender detail prefer English wording verified against the stored TED record. A TED link in English does not establish that the description is available in English. Some English-tagged notice titles still end in the original procedure title. Where a full TED field is unavailable, the pages use a cached machine translation for the same source hash, or show the original field. Use **Show original text** to check the source and its evidence.
+
+Translation can change the meaning of technical terms. Report this limitation for labels given using machine translations. Each new first blind label keeps the available English wording, its field provenance and which view was open at save time. Previously labelled notices keep their original reading material. Snapshots carry this information alongside the original content hash. The evaluation methods continue to receive the original inputs.
+
+For an existing local database, apply the migration with `npm run db:migrate` and regenerate the client with `npm run db:generate`. Set `DATABASE_URL` to the intended local copy. Run `npm run translate -- --limit 10` for notices with evaluation membership, or add `--all` to include other tenders. The CLI reads existing notices and skips completed source revisions. Repeat within the configured per-run limit until the pending count reaches zero. Page views never start translation.
+
+Recorded mode uses `AI_RECORDINGS_FILE` with translation keys of the form `<contentHash>:translate-v1:<model>:1`. Missing recordings leave the original available. The browser tests exercise this command using a synthetic recording. To backfill real notices, supply matching recordings or separately authorize local Gemini use with the existing live AI configuration and budget ledger. A job interrupted by process termination can leave a row with both translation fields null. Check that no worker is active and reconcile any outstanding ledger reservation before removing that job row and retrying.

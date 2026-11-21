@@ -1,0 +1,13 @@
+[
+  {
+    "key": "f1c5dcc8ddc88648512b851d423c8ba3841e551a9152b5bf533cd9f575bea2fa:translate-v1:gemini-3.1-flash-lite:1",
+    "provider": "synthetic-test",
+    "model": "gemini-3.1-flash-lite",
+    "promptVersion": "translate-v1",
+    "rawText": "{\"title\": \"Wastewater plant expansion\", \"description\": \"Expansion of the wastewater plant with a membrane bioreactor and ultrafiltration.\"}",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "durationMs": 0,
+    "recordedAt": "2026-11-21"
+  }
+]
