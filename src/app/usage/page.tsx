@@ -25,7 +25,7 @@ export default async function UsagePage() {
   const [calls, analyses, runs] = await Promise.all([
     db.aiCall.findMany({ orderBy: { createdAt: "desc" } }),
     db.analysis.findMany({ where: { method: "LLM" }, orderBy: { createdAt: "desc" }, select: {
-      id: true, tenderId: true, model: true, createdAt: true, isRecorded: true, status: true,
+      id: true, tenderId: true, provider: true, model: true, createdAt: true, isRecorded: true, status: true,
       inputTokens: true, outputTokens: true, costEur: true,
     } }),
     db.evalRun.findMany({ orderBy: { startedAt: "desc" }, select: {
@@ -38,7 +38,7 @@ export default async function UsagePage() {
     <p>Saved analyses show the latest result for each notice, model and version. Replay token counts come from the saved answer. Live call details below include individual attempts.</p>
     <UsageTable title="Saved tender analyses" rows={analyses.map(run => ({
       ...run, date: run.createdAt, label: [run.model, run.tenderId].filter(Boolean).join(" · "),
-      status: (run.isRecorded ? "Replay · " : "Live · ") + run.status,
+      status: (run.provider === "fixture" ? "Simulated fixture · " : run.isRecorded ? "Replay · " : "Live · ") + run.status,
     }))} />
     <UsageTable title="Live analysis calls" rows={calls.map(call => ({
       ...call, date: call.createdAt, label: call.model + " · " + call.tenderId,
