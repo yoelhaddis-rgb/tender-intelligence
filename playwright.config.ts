@@ -14,6 +14,7 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- --hostname 127.0.0.1 --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
+    env: { LOCAL_EVAL_LABELING: "1" },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

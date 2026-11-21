@@ -56,6 +56,7 @@ Every number on `/evaluation` states its `n`. Notices labelled *Unsure* are left
 
 ## 3. Labels
 
+- Enable labelling only on a private local instance with `LOCAL_EVAL_LABELING=1`. Bind that instance to loopback and keep the option unset on shared deployments.
 - Rubric: [`docs/labelling-rubric.md`](docs/labelling-rubric.md). Labels: *Worth reviewing*, *Not relevant*, *Unsure*.
 - An **assistant suggestion** is shown for each notice. It comes from a separate, transparent procedure
   (catalog terms + rubric, `src/lib/evaluation/suggest.ts`) and **never** from the LLM under test (unit-tested).

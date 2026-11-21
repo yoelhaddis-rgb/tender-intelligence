@@ -1,3 +1,4 @@
+import { evaluationLabelingEnabled } from "@/lib/evaluation/label-access";
 import Link from "next/link";
 import { Confusion, HeadlineCard, pct, ProgressBlock, RatioCell } from "@/components/evaluation/ReportParts";
 import { getEvaluationData } from "@/lib/evaluation/queries";
@@ -101,7 +102,7 @@ export default async function EvaluationPage() {
       <section aria-labelledby="progress-h">
         <h2 id="progress-h">Labelling</h2>
         {data.datasetVersion ? <ProgressBlock progress={data.progress} /> : <p>No evaluation dataset yet. Run <code>npm run eval:build-dataset</code>.</p>}
-        <p><Link href="/evaluation/labels">Open the labelling page</Link></p>
+        {evaluationLabelingEnabled() && <p><Link href="/evaluation/labels">Open the labelling page</Link></p>}
       </section>
 
       {!snapshot || data.test.length === 0 ? (

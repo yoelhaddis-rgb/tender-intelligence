@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { evaluationLabelingEnabled } from "@/lib/evaluation/label-access";
 import Link from "next/link";
 import { CapabilityCheatSheet } from "@/components/evaluation/CapabilityCheatSheet";
 import { LabelWorkbench } from "@/components/evaluation/LabelWorkbench";
@@ -7,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Label the evaluation set · Tender Intelligence" };
 
 export default async function LabelsPage() {
+  if (!evaluationLabelingEnabled()) notFound();
   const { items, testData, datasetVersion } = await getLabelingData();
   return (
     <div className="mx-auto grid max-w-[60rem] gap-4">
