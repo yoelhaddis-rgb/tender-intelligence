@@ -1,0 +1,1107 @@
+[
+  {
+    "id": "martin-mbr-filter-modules",
+    "brand": "Wilo Martin",
+    "category": "Membrane filtration / MBR",
+    "name": "MBR filter modules (ultrafiltration)",
+    "description": "Submerged flat-sheet ultrafiltration membrane modules for membrane bioreactors, installed in the aeration tank or in downstream filtration chambers. They replace the secondary clarifier and are built from polypropylene with stainless-steel parts.",
+    "applications": [
+      "municipal wastewater treatment",
+      "industrial wastewater treatment",
+      "maritime wastewater treatment",
+      "upgrade of existing activated-sludge plants"
+    ],
+    "technicalConstraints": [
+      "Ultrafiltration pore size < 0.1 µm (flat membranes made of organic polymers)",
+      "Housing/frame materials: polypropylene (PP); stainless steel SS 304, SS 316 optional",
+      "Page states more than 80,000 membrane modules installed (company claim)"
+    ],
+    "sourceUrl": "https://www.martin-membrane.de/en/products/mbr-filters",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Membranbioreaktor",
+        "MBR-Anlage",
+        "Membranbelebungsanlage",
+        "Ultrafiltration",
+        "Tauchmembran",
+        "Flachmembran",
+        "Belebtschlamm"
+      ],
+      "nl": [
+        "membraanbioreactor",
+        "MBR-installatie",
+        "ultrafiltratie",
+        "membraanfiltratie",
+        "actiefslib",
+        "nabezinktank"
+      ],
+      "en": [
+        "membrane bioreactor",
+        "MBR",
+        "submerged membrane module",
+        "ultrafiltration membrane",
+        "flat sheet membrane",
+        "activated sludge"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://www.martin-membrane.de/en/solutions"
+    ]
+  },
+  {
+    "id": "martin-mbr-package-plant",
+    "brand": "Wilo Martin",
+    "category": "Membrane filtration / MBR",
+    "name": "MBR package plant (containerised wastewater treatment)",
+    "description": "Compact packaged wastewater treatment plant combining biological treatment with membrane filtration, advertised as a mobile container-type plant. The small footprint allows installation in sensitive surroundings and treated water can be reused, e.g. for irrigation.",
+    "applications": [
+      "decentralised municipal wastewater",
+      "small communities and facilities",
+      "water reuse / irrigation"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://www.martin-membrane.de/en/products/package-plants",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Containerkläranlage",
+        "Kompaktkläranlage",
+        "Kleinkläranlage",
+        "dezentrale Abwasserbehandlung",
+        "MBR-Anlage",
+        "Membranbioreaktor",
+        "mobile Kläranlage"
+      ],
+      "nl": [
+        "compacte zuiveringsinstallatie",
+        "containerinstallatie afvalwater",
+        "decentrale afvalwaterzuivering",
+        "membraanbioreactor",
+        "MBR-installatie"
+      ],
+      "en": [
+        "package treatment plant",
+        "packaged wastewater treatment plant",
+        "containerised treatment plant",
+        "decentralised wastewater treatment",
+        "MBR"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo"
+  },
+  {
+    "id": "martin-municipal-mbr-wwtp",
+    "brand": "Wilo Martin",
+    "category": "Municipal wastewater (MBR)",
+    "name": "Municipal wastewater treatment with MBR",
+    "description": "MBR-based plants for municipal wastewater, covering carbon removal through extensive nutrient elimination and disinfection. Named target users range from towns and villages to hotels, business parks and motorway service stations.",
+    "applications": [
+      "towns, villages, cities",
+      "hotels and holiday parks",
+      "business parks",
+      "motorway service stations",
+      "sports and leisure facilities"
+    ],
+    "technicalConstraints": [
+      "UF membranes with cut-off stated as 37 nm / 150 kDa"
+    ],
+    "sourceUrl": "https://www.martin-membrane.de/en/solutions/municipal",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "kommunale Kläranlage",
+        "Abwasserreinigung",
+        "Nährstoffelimination",
+        "Desinfektion",
+        "Membranbioreaktor",
+        "Hygienisierung",
+        "Kläranlagenerweiterung"
+      ],
+      "nl": [
+        "gemeentelijke afvalwaterzuivering",
+        "rioolwaterzuiveringsinstallatie",
+        "RWZI",
+        "nutriëntenverwijdering",
+        "membraanbioreactor",
+        "desinfectie"
+      ],
+      "en": [
+        "municipal wastewater treatment",
+        "sewage treatment plant",
+        "WWTP",
+        "nutrient removal",
+        "membrane bioreactor",
+        "disinfection"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo"
+  },
+  {
+    "id": "martin-industrial-wastewater-mbr",
+    "brand": "Wilo Martin",
+    "category": "Industrial wastewater (MBR)",
+    "name": "Industrial wastewater treatment with MBR",
+    "description": "Biological treatment combined with membrane filtration for industrial effluents with high organic load, supplied as complete filtration containers placed downstream of the aeration tank. Systems are sized from pilot tests with the original wastewater and can upgrade existing plants.",
+    "applications": [
+      "food and beverage industry / breweries",
+      "paper and pulp",
+      "chemical, cosmetics and paint industry",
+      "metal, electrical and automotive industry",
+      "landfill leachate",
+      "aircraft de-icing wastewater",
+      "post-treatment of anaerobic reactors"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://www.martin-membrane.de/en/solutions/industry",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Industrieabwasser",
+        "Industrieabwasserbehandlung",
+        "Membranbioreaktor",
+        "Deponiesickerwasser",
+        "Prozesswasser",
+        "Abwasservorbehandlung",
+        "Flugzeugenteisung"
+      ],
+      "nl": [
+        "industrieel afvalwater",
+        "industriële afvalwaterzuivering",
+        "percolaat",
+        "membraanbioreactor",
+        "proceswater"
+      ],
+      "en": [
+        "industrial wastewater",
+        "industrial effluent treatment",
+        "landfill leachate",
+        "process water",
+        "membrane bioreactor",
+        "MBR"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo"
+  },
+  {
+    "id": "martin-maritime-mbr-bma",
+    "brand": "Wilo Martin",
+    "category": "Maritime wastewater (MBR)",
+    "name": "MBR marine sewage treatment plants (BMA series)",
+    "description": "Complete on-board sewage and greywater treatment systems based on MBR technology for ships, offered in several lines for standard ships, river vessels, cruise ships, extended nutrient removal and super-yachts. Systems are compact and tailored to each vessel.",
+    "applications": [
+      "cruise ships",
+      "river cruise vessels",
+      "yachts and super-yachts",
+      "navy and research vessels",
+      "offshore"
+    ],
+    "technicalConstraints": [
+      "BMA N-Line standard stated as approved under IMO MEPC.227(64)",
+      "Model lines named on page: BMA 10-75 and BMA 100-300 (standard), BMA R, C, S, Yacht Line"
+    ],
+    "sourceUrl": "https://www.martin-membrane.de/en/products/mbr-systems-for-vessels",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Schiffskläranlage",
+        "Bordkläranlage",
+        "Schiffsabwasserbehandlung",
+        "Membranbioreaktor",
+        "Fäkalwasser",
+        "Grauwasser",
+        "Kreuzfahrtschiff",
+        "Flussschiff"
+      ],
+      "nl": [
+        "scheepsafvalwaterzuivering",
+        "afvalwaterzuivering aan boord",
+        "membraanbioreactor",
+        "grijs water",
+        "zwart water",
+        "riviercruiseschip"
+      ],
+      "en": [
+        "marine sewage treatment plant",
+        "shipboard wastewater treatment",
+        "onboard sewage treatment",
+        "MBR",
+        "greywater",
+        "blackwater",
+        "IMO MEPC.227(64)"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://www.martin-membrane.de/en/solutions/maritime"
+    ]
+  },
+  {
+    "id": "martin-maritime-onboard-components",
+    "brand": "Wilo Martin",
+    "category": "Maritime wastewater (components)",
+    "name": "On-board wastewater components (vacuum, pumps, grease, pre-treatment)",
+    "description": "Component range for ship and wastewater systems: mechanical pre-treatment, vacuum systems and toilets, transfer pump units and lifting systems, grease separation, wastewater treatment plants and exhaust-air treatment. The page lists the component groups without technical detail.",
+    "applications": [
+      "ship wastewater systems",
+      "galley greywater treatment",
+      "tank equipment"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://www.martin-membrane.de/en/products/components",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "partially-verified",
+    "synonyms": {
+      "de": [
+        "Vakuumtoilette",
+        "Vakuumanlage",
+        "Fettabscheider",
+        "Hebeanlage",
+        "Mechanische Vorreinigung",
+        "Flotationsanlage",
+        "Abluftbehandlung"
+      ],
+      "nl": [
+        "vacuümtoilet",
+        "vacuümsysteem",
+        "vetafscheider",
+        "opvoerinstallatie",
+        "mechanische voorzuivering",
+        "flotatie"
+      ],
+      "en": [
+        "vacuum toilet system",
+        "grease separator",
+        "transfer pump unit",
+        "lifting system",
+        "mechanical pre-treatment",
+        "flotation unit",
+        "exhaust air treatment"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://www.martin-membrane.de/en/solutions/maritime"
+    ]
+  },
+  {
+    "id": "martin-fine-screen-pretreatment",
+    "brand": "Wilo Martin",
+    "category": "Mechanical pre-treatment",
+    "name": "Fine screen for mechanical pre-treatment of decentralised plants",
+    "description": "Fine screen (German 'Feinrechen') presented as mechanical pre-treatment for decentralised wastewater treatment plants. Only a one-line teaser is available on the English pages, so details are unverified.",
+    "applications": [
+      "decentralised wastewater treatment plants",
+      "upstream of MBR plants"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://www.martin-membrane.de/en/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "partially-verified",
+    "synonyms": {
+      "de": [
+        "Feinrechen",
+        "Siebanlage",
+        "mechanische Vorreinigung",
+        "Rechenanlage",
+        "Feinsieb"
+      ],
+      "nl": [
+        "fijnrooster",
+        "mechanische voorzuivering",
+        "zeefinstallatie",
+        "roostergoed"
+      ],
+      "en": [
+        "fine screen",
+        "mechanical pre-treatment",
+        "screening plant",
+        "fine bar screen"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://www.martin-membrane.de/loesungen"
+    ]
+  },
+  {
+    "id": "martin-drinking-water-ultrafiltration",
+    "brand": "Wilo Martin",
+    "category": "Drinking water (ultrafiltration)",
+    "name": "Drinking-water ultrafiltration units (Aqua CUBE, Cube Mini, paul)",
+    "description": "Membrane-based drinking water treatment: the Aqua CUBE is a compact, mobile modular plug-and-play unit; Cube Mini and the portable 'paul' water backpack target disaster and remote areas. Modular filter systems for municipal use are also mentioned.",
+    "applications": [
+      "disaster relief and remote areas",
+      "municipal drinking-water treatment add-ons",
+      "industrial process water"
+    ],
+    "technicalConstraints": [
+      "Aqua CUBE: page states removal of up to 99.99999 % of bacteria and pathogens via ultrafiltration (manufacturer claim)",
+      "'paul' water backpack: stated to supply up to 200 people per day (German teaser text)"
+    ],
+    "sourceUrl": "https://www.martin-membrane.de/en/products/drinkable-water",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Trinkwasseraufbereitung",
+        "Ultrafiltration",
+        "mobile Trinkwasseraufbereitung",
+        "Katastrophenschutz Trinkwasser",
+        "Membranfiltration",
+        "Wasseraufbereitungsanlage"
+      ],
+      "nl": [
+        "drinkwaterbereiding",
+        "ultrafiltratie",
+        "mobiele drinkwaterzuivering",
+        "noodwatervoorziening",
+        "membraanfiltratie"
+      ],
+      "en": [
+        "drinking water treatment",
+        "ultrafiltration",
+        "mobile water treatment unit",
+        "emergency water supply",
+        "membrane filtration"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://www.martin-membrane.de/en/solutions/drinkable-water"
+    ]
+  },
+  {
+    "id": "martin-special-solutions-remote-areas",
+    "brand": "Wilo Martin",
+    "category": "Special MBR applications",
+    "name": "MBR for alpine, polar and other remote locations",
+    "description": "MBR systems for demanding locations such as Antarctic stations, mountain huts, cable-car stations, hotels and restaurants; the page also mentions research on wastewater reuse and pathogen retention.",
+    "applications": [
+      "polar stations",
+      "alpine huts and cable-car stations",
+      "remote facilities",
+      "restaurants and hotels"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://www.martin-membrane.de/en/solutions/special-solutions",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Bergstation",
+        "Berghütte",
+        "Kleinkläranlage",
+        "abgelegene Standorte",
+        "Membranbioreaktor",
+        "Abwasserwiederverwendung"
+      ],
+      "nl": [
+        "berghut",
+        "afgelegen locaties",
+        "kleinschalige afvalwaterzuivering",
+        "membraanbioreactor",
+        "hergebruik afvalwater"
+      ],
+      "en": [
+        "remote area wastewater treatment",
+        "alpine hut wastewater",
+        "polar station wastewater",
+        "MBR",
+        "water reuse"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo"
+  },
+  {
+    "id": "martin-waste-treatment-onboard",
+    "brand": "Wilo Martin",
+    "category": "Waste treatment (maritime)",
+    "name": "Thermal waste treatment, shredders and food-waste systems",
+    "description": "Modular incineration lines, shredders, recycling equipment and vacuum-based food-waste systems, mainly for cruise-ship waste handling. Outside the wastewater core but listed under Wilo Martin.",
+    "applications": [
+      "cruise ships",
+      "yachts",
+      "on-board waste handling"
+    ],
+    "technicalConstraints": [
+      "Incinerator lines: manual feeding up to 800 kW thermal capacity; automatic feeding 800 kW up to 4,000 kW",
+      "Shredder types ES-2/3/4/8 with 300 / 400 / 800 / 1,600 kg/h",
+      "Food-waste holding tank capacity 3 or 5 m³"
+    ],
+    "sourceUrl": "https://www.martin-membrane.de/en/solutions/waste-treatment",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Abfallverbrennungsanlage",
+        "Zerkleinerer",
+        "Shredder",
+        "Speiseabfallsystem",
+        "Bordabfall",
+        "Abfallbehandlung Schiff"
+      ],
+      "nl": [
+        "afvalverbrandingsinstallatie",
+        "shredder",
+        "voedselafvalsysteem",
+        "afvalverwerking aan boord"
+      ],
+      "en": [
+        "shipboard incinerator",
+        "waste shredder",
+        "food waste system",
+        "on-board waste treatment"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://www.martin-membrane.de/en/products/components/waste-handling-1"
+    ]
+  },
+  {
+    "id": "steinhardt-flow-regulation",
+    "brand": "Wilo Steinhardt",
+    "category": "Flow regulation / throttling",
+    "name": "Flow regulators and discharge throttles (HydroSlide, HydroEddy, ElectroSlide, HydroLimiter, HydroMaxx)",
+    "description": "Range of discharge controllers for sewers, stormwater tanks and flood-retention basins, from energy-free mechanical regulators and vortex throttles without moving parts to sensor-controlled systems. They keep outflow constant or limit it during heavy rain.",
+    "applications": [
+      "stormwater retention and storage tanks",
+      "combined sewer overflow structures",
+      "flood retention basins",
+      "sewer network control"
+    ],
+    "technicalConstraints": [
+      "ElectroSlide: discharge control range 5–5,000 l/s (modular extension)"
+    ],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/flow-regulators/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Abflussdrosselung",
+        "Abflussregler",
+        "Drosselorgan",
+        "Wirbeldrossel",
+        "Durchflussbegrenzer",
+        "Abflussbegrenzer",
+        "Drosselschacht",
+        "Regenrückhaltebecken",
+        "Hochwasserrückhaltebecken",
+        "Regenüberlaufbecken",
+        "Stauraum"
+      ],
+      "nl": [
+        "debietregelaar",
+        "debietbegrenzer",
+        "afvoerbegrenzer",
+        "bergbezinkbassin",
+        "overstort",
+        "regenwaterbuffer",
+        "hemelwaterbuffer"
+      ],
+      "en": [
+        "flow regulator",
+        "flow control",
+        "flow limiter",
+        "vortex flow control",
+        "throttle",
+        "discharge control",
+        "stormwater tank outlet",
+        "retention basin outlet"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/abflussdrosselung/"
+    ]
+  },
+  {
+    "id": "steinhardt-discharge-brake-hydrostyx",
+    "brand": "Wilo Steinhardt",
+    "category": "Sewer network management",
+    "name": "HydroStyx discharge brake",
+    "description": "Energy-free brake installed in sewer shafts in a cascade to delay discharge and use unused sewer volume as storage during heavy rain. Intended as an alternative to building additional attenuation tanks or enlarging sewers.",
+    "applications": [
+      "combined and separate sewer systems",
+      "flood-risk reduction in built-up areas",
+      "sewer network retrofits"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/hydrostyx-discharge-brake/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Abflussbremse",
+        "Kanalnetzbewirtschaftung",
+        "Stauraumaktivierung",
+        "Stauraumkanal",
+        "Kanalstauraum",
+        "Abflussdrosselung",
+        "Regenrückhaltebecken"
+      ],
+      "nl": [
+        "rioolberging",
+        "bergingscapaciteit riool",
+        "overstort",
+        "debietregelaar"
+      ],
+      "en": [
+        "discharge brake",
+        "sewer storage activation",
+        "in-sewer attenuation",
+        "flow throttle",
+        "sewer network management"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/hydrostyx-abflussbremse/"
+    ]
+  },
+  {
+    "id": "steinhardt-weir-gates-hydrobend",
+    "brand": "Wilo Steinhardt",
+    "category": "Sewer network management",
+    "name": "HydroBend weir gates (adjustable overflow weirs)",
+    "description": "Hinged weir gates mounted on overflow weirs of storm retention tanks and in channels. They hold the water level until an overflow occurs, then collapse in proportion to flow, thereby increasing usable storage volume and reducing overflow frequency. Operation can be electric, hydraulic or counterweight-based without external energy.",
+    "applications": [
+      "stormwater retention tanks",
+      "combined sewer overflows",
+      "channels leading to treatment plants"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/hydrobend-weir-gates/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Wehrklappe",
+        "Wehrklappen",
+        "Klappenwehr",
+        "Überfallschwelle",
+        "Überlaufschwelle",
+        "Regenüberlaufbecken",
+        "Regenüberlauf",
+        "Mischwasserüberlauf",
+        "Stauziel",
+        "Stauraum"
+      ],
+      "nl": [
+        "klepstuw",
+        "stuw",
+        "overstort",
+        "overstortdrempel",
+        "bergbezinkbassin"
+      ],
+      "en": [
+        "weir gate",
+        "adjustable weir",
+        "flap weir",
+        "overflow weir",
+        "combined sewer overflow",
+        "CSO",
+        "storm tank overflow"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/hydrobend-wehrklappen/"
+    ]
+  },
+  {
+    "id": "steinhardt-flushing-systems",
+    "brand": "Wilo Steinhardt",
+    "category": "Tank and sewer flushing",
+    "name": "Flushing systems for tanks and sewers (HydroSelf, HydroGuard, HydroFlush)",
+    "description": "Automatic flushing equipment for stormwater tanks and sewers: gate and tipping-bucket flushers, radial tank flushers, inverted-siphon flushes for culverts and sewer flushing with flush/downsurge waves. Includes siphon flushers for initial sewer sections.",
+    "applications": [
+      "stormwater retention tanks",
+      "combined sewer systems",
+      "culverts / inverted siphons",
+      "initial sewer sections"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/flushing-systems/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Kanalspülung",
+        "Beckenspülung",
+        "Becken- und Kanalreinigung",
+        "Spülkippe",
+        "Klappenspülung",
+        "Schwallspülung",
+        "Sunkspülung",
+        "Dükerspülung",
+        "Spülheber",
+        "Regenüberlaufbecken",
+        "Regenrückhaltebecken"
+      ],
+      "nl": [
+        "rioolspoeling",
+        "spoelinrichting",
+        "bassinreiniging",
+        "bergbezinkbassin"
+      ],
+      "en": [
+        "sewer flushing",
+        "tank flushing",
+        "tank cleaning",
+        "flushing gate",
+        "tipping bucket flusher",
+        "siphon flush",
+        "inverted siphon (culvert) cleaning"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/becken-und-kanalreinigung/"
+    ]
+  },
+  {
+    "id": "steinhardt-canal-management-hydroguard",
+    "brand": "Wilo Steinhardt",
+    "category": "Sewer network management",
+    "name": "HydroGuard flushing and impounding protection (Kanalnetzbewirtschaftung)",
+    "description": "Swivel-mounted impounding shield for managing large sewers and sewer networks: controlled impounding, temporary detention and flushing of sewers with the stored water. Controlled by a local PLC with level measurement, and extendable step by step.",
+    "applications": [
+      "large sewers and sewer networks",
+      "stored-water flushing",
+      "flow equalisation to treatment plant"
+    ],
+    "technicalConstraints": [
+      "Flushing wave reach stated as up to 1.5 km"
+    ],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/hydroguard-flushing-and-impounding-protection/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Kanalnetzbewirtschaftung",
+        "Spül- und Stauschütz",
+        "Stauschild",
+        "Kanalspülung",
+        "Abflusssteuerung",
+        "Stauraumbewirtschaftung"
+      ],
+      "nl": [
+        "rioolbeheer",
+        "spoeling riool",
+        "rioolberging"
+      ],
+      "en": [
+        "sewer network management",
+        "impounding shield",
+        "sewer flushing",
+        "stormwater storage control",
+        "real-time control"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/hydroguard-spuel-und-stauschuetz/",
+      "https://steinhardt.de/en/products-and-services/sewer-and-water-management/"
+    ]
+  },
+  {
+    "id": "steinhardt-separating-unit-hydropass",
+    "brand": "Wilo Steinhardt",
+    "category": "Sewer network management",
+    "name": "HydroPass separating unit / canal separator",
+    "description": "Prefabricated, fully equipped structures for combined and separate sewer systems. The separating unit acts as a small combined sewer overflow (CSO) with flow regulator, emergency weir, overflow weir and baffle plate; the canal separator splits off excess flow in a small chamber.",
+    "applications": [
+      "combined sewer systems",
+      "separate sewer systems",
+      "small CSO structures",
+      "upstream of treatment installations"
+    ],
+    "technicalConstraints": [
+      "Round shaft sizes DN 1000, DN 1500, DN 2000, DN 2500 (others on request)",
+      "Designed in line with ATV A 128 (as stated on the page)"
+    ],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/hydropass-separating-unit-canal-separator/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Trennbauwerk",
+        "Kanaltrenner",
+        "Regenüberlauf",
+        "Mischwasserüberlauf",
+        "Entlastungsbauwerk",
+        "Regenentlastung",
+        "Mischsystem",
+        "Trennsystem",
+        "Mischwasserkanalisation"
+      ],
+      "nl": [
+        "overstort",
+        "scheidingsconstructie",
+        "gemengd stelsel",
+        "gescheiden stelsel",
+        "randvoorziening",
+        "overstortbouwwerk"
+      ],
+      "en": [
+        "separating unit",
+        "canal separator",
+        "combined sewer overflow",
+        "CSO chamber",
+        "overflow structure",
+        "combined sewer system"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/hydropass-trennbauwerk-kanaltrenner/"
+    ]
+  },
+  {
+    "id": "steinhardt-sewage-switch-hydroswitch",
+    "brand": "Wilo Steinhardt",
+    "category": "Sewer network management",
+    "name": "HydroSwitch sewage switch (diversion of misconnected foul flow)",
+    "description": "Manhole-based, energy-free system that diverts wrongly connected foul water out of surface-water sewers to the foul sewer in dry weather and closes during storms to avoid overloading the foul system.",
+    "applications": [
+      "separate sewer systems with misconnections",
+      "protection of receiving waters",
+      "alternative to stormwater settling tanks"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/hydroswitch-sewage-switch/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Abwasserweiche",
+        "Fehleinleitung",
+        "Fehlanschluss",
+        "Trennsystem",
+        "Regenwasserkanal",
+        "Gewässerschutz"
+      ],
+      "nl": [
+        "foutaansluiting",
+        "verkeerde aansluiting",
+        "hemelwaterriool",
+        "gescheiden rioolstelsel"
+      ],
+      "en": [
+        "sewage switch",
+        "misconnection diversion",
+        "foul flow diversion",
+        "surface water sewer pollution",
+        "separate sewer system"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/hydroswitch-abwasserweiche/"
+    ]
+  },
+  {
+    "id": "steinhardt-solids-removal",
+    "brand": "Wilo Steinhardt",
+    "category": "Solids removal / screening",
+    "name": "Solids removal at overflows (HydroScreen, HydroClean, HydroSpin, HydroTwister, HydroBoard)",
+    "description": "Screens and separators that retain coarse, suspended and floating solids at combined sewer overflows and discharges: modular fine bar screens, self-cleaning brush screens, floatables removal without external energy, a dynamic vortex separator and baffle (scum board) systems.",
+    "applications": [
+      "combined sewer overflows (CSO)",
+      "stormwater tank discharges",
+      "overflow structures"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/solids-removal/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Feststoffrückhalt",
+        "Feinrechen",
+        "Stabrechen",
+        "Fein-Stabrechen",
+        "Bürstenrechen",
+        "Wirbelabscheider",
+        "Schwimmstoffrückhalt",
+        "Tauchwand",
+        "Regenüberlauf",
+        "Regenüberlaufbecken",
+        "Entlastungsbauwerk"
+      ],
+      "nl": [
+        "vuilvang",
+        "drijfvuilafscheiding",
+        "drijfvuil",
+        "rooster",
+        "overstort",
+        "bergbezinkbassin"
+      ],
+      "en": [
+        "solids removal",
+        "fine bar screen",
+        "brush screen",
+        "floatables removal",
+        "vortex separator",
+        "scum baffle",
+        "CSO screening"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/feststoffrueckhalt/"
+    ]
+  },
+  {
+    "id": "steinhardt-stormwater-treatment-separators",
+    "brand": "Wilo Steinhardt",
+    "category": "Stormwater treatment",
+    "name": "Particle separators and skimmers for stormwater treatment (HydroM.E.S.I, HydroSeparator, HydroSurf)",
+    "description": "Lamella and inclined-plate particle separators (moving or static lamellae), a two-phase compact separator with automatic cleaning, and skimmer/decanter units for continuous removal of floating solids or clear water.",
+    "applications": [
+      "stormwater treatment before discharge",
+      "retention tanks",
+      "separate sewer systems"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/separation-and-stormwater-treatment/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Regenwasserbehandlung",
+        "Abscheidung",
+        "Partikelabscheider",
+        "Lamellenabscheider",
+        "Schrägklärer",
+        "Lamellenklärer",
+        "Regenklärbecken",
+        "Skimmer",
+        "Dekanter",
+        "Schwimmstoffabzug"
+      ],
+      "nl": [
+        "hemelwaterbehandeling",
+        "lamellenafscheider",
+        "lamellenseparator",
+        "bergbezinkbassin",
+        "regenwaterzuivering",
+        "afscheider"
+      ],
+      "en": [
+        "stormwater treatment",
+        "particle separator",
+        "lamella separator",
+        "inclined plate settler",
+        "skimmer",
+        "decanter"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/abscheidung-und-regenwasserbehandlung/"
+    ]
+  },
+  {
+    "id": "steinhardt-backwater-valves",
+    "brand": "Wilo Steinhardt",
+    "category": "Shutoff and backwater protection",
+    "name": "HydroFlap backwater (non-return) flaps and float-controlled flap valves",
+    "description": "Non-return flaps that protect canals and structures from backwater, and float-controlled flap valves for flood protection of sewer storage structures and pump sumps.",
+    "applications": [
+      "sewer outlets to watercourses",
+      "storage structures and pump sumps",
+      "flood protection of sewer systems"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/shutoff-devices-backwater-valves/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Rückstauklappe",
+        "Rückstausicherung",
+        "Rückstauverschluss",
+        "Absperrarmatur",
+        "Auslaufklappe",
+        "Schwimmergesteuerte Klappe",
+        "Überflutungsschutz",
+        "Rückschlagklappe"
+      ],
+      "nl": [
+        "terugslagklep",
+        "keerklep",
+        "afsluiter"
+      ],
+      "en": [
+        "backwater valve",
+        "non-return valve",
+        "non-return flap",
+        "flap valve",
+        "tide flap",
+        "shutoff device"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/absperrarmaturen-und-rueckstausicherung/"
+    ]
+  },
+  {
+    "id": "steinhardt-flood-protection",
+    "brand": "Wilo Steinhardt",
+    "category": "Flood protection",
+    "name": "Mobile and fixed flood protection (HydroSwizz, HydroBeam, HydroLatch)",
+    "description": "Quick-setup flood barriers, stoplog (dam-beam) systems for uneven terrain, mobile sewer blocking systems, custom building protection and flood gates / flaps for sewer networks and watercourses.",
+    "applications": [
+      "municipal flood protection",
+      "building and plant protection",
+      "sewer networks and watercourses",
+      "heavy-rain emergencies"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/flood-protection/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Hochwasserschutz",
+        "technischer Hochwasserschutz",
+        "Dammbalken",
+        "Dammbalkensystem",
+        "Hochwasserschutzwand",
+        "Schutzwand",
+        "Hochwasserschutzklappe",
+        "Objektschutz",
+        "Notfallschutzwand",
+        "Überflutungsschutz",
+        "Starkregen"
+      ],
+      "nl": [
+        "hoogwaterbescherming",
+        "waterkering",
+        "mobiele waterkering",
+        "schotbalken",
+        "keerwand",
+        "wateroverlast",
+        "overstromingsbescherming"
+      ],
+      "en": [
+        "flood protection",
+        "flood barrier",
+        "stoplog",
+        "flood gate",
+        "mobile flood defence",
+        "property flood protection",
+        "flood wall"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/hochwasserschutz/"
+    ]
+  },
+  {
+    "id": "steinhardt-flood-retention-equipment",
+    "brand": "Wilo Steinhardt",
+    "category": "Flood retention",
+    "name": "Equipment for flood retention basins (HydroLatch HRB, HydroSlide MINI, HydroMaxx)",
+    "description": "Long-life, low-maintenance equipment for technical flood retention (Hochwasserrückhaltebecken), including compact rotating-plate flow regulators and an energy-free discharge control for large retention heights.",
+    "applications": [
+      "flood retention basins (HRB)",
+      "flood attenuation structures",
+      "rainwater retention"
+    ],
+    "technicalConstraints": [],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/flood-retention/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "verified-official-page",
+    "synonyms": {
+      "de": [
+        "Hochwasserrückhalt",
+        "Hochwasserrückhaltebecken",
+        "HRB",
+        "Regenrückhaltebecken",
+        "Abflusssteuerung",
+        "Drosselorgan",
+        "Abflussregler",
+        "Absperrschütz",
+        "Schütz"
+      ],
+      "nl": [
+        "hoogwaterberging",
+        "waterberging",
+        "retentiebassin",
+        "bergbezinkbassin",
+        "debietregelaar"
+      ],
+      "en": [
+        "flood retention",
+        "flood retention basin",
+        "flood attenuation",
+        "retention basin outlet control",
+        "flow control for dams"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/hochwasserrueckhalt-hrb/"
+    ]
+  },
+  {
+    "id": "steinhardt-level-measurement",
+    "brand": "Wilo Steinhardt",
+    "category": "Measurement technology",
+    "name": "Level measurement for basins and sewers (ultrasonic, radar, pressure)",
+    "description": "Overview of level-measurement methods suited to stormwater and wastewater structures: ultrasonic probes, radar sensors and pressure sensors (for foaming media). Used to control flushers, screens and regulators. The EN and DE pages give different measuring ranges for the ultrasonic sensor.",
+    "applications": [
+      "basins and reservoirs",
+      "sewers and pipes",
+      "control of flushing and screening equipment"
+    ],
+    "technicalConstraints": [
+      "Ultrasonic sensor housing IP68; maximum cable length up to 1,000 m (EN and DE pages agree)",
+      "ATEX approval for Ex zones 0, 1 and 2 stated as available"
+    ],
+    "sourceUrl": "https://steinhardt.de/en/products-and-services/measurement-technology/",
+    "retrievedAt": "2026-11-21",
+    "verificationStatus": "partially-verified",
+    "synonyms": {
+      "de": [
+        "Füllstandsmessung",
+        "Ultraschallmessung",
+        "Radarmessung",
+        "Messtechnik",
+        "Hydrometrie",
+        "Pegelmessung",
+        "Durchflussmessung"
+      ],
+      "nl": [
+        "niveaumeting",
+        "ultrasone meting",
+        "radarmeting",
+        "debietmeting",
+        "peilmeting"
+      ],
+      "en": [
+        "level measurement",
+        "ultrasonic level sensor",
+        "radar level sensor",
+        "hydrometry",
+        "flow measurement"
+      ]
+    },
+    "synonymsNote": "Synonyms are our own additions for matching, not from Wilo",
+    "additionalSourceUrls": [
+      "https://steinhardt.de/produkte-und-leistungen/messtechnik/"
+    ]
+  }
+]

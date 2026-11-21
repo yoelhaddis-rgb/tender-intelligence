@@ -1,0 +1,314 @@
+{
+ "request": {
+  "query": "buyer-country IN (DEU NLD AUT BEL CHE LUX) AND publication-date>=today(-180) AND notice-type=cn-standard AND (classification-cpv=45232* OR classification-cpv=4524* OR classification-cpv=904*) SORT BY publication-date DESC",
+  "fields": [
+   "publication-number",
+   "notice-title",
+   "title-proc",
+   "description-proc",
+   "description-lot",
+   "buyer-name",
+   "buyer-country",
+   "classification-cpv",
+   "publication-date",
+   "deadline-receipt-tender-date-lot",
+   "notice-type",
+   "form-type",
+   "estimated-value-proc",
+   "estimated-value-lot",
+   "total-value",
+   "place-of-performance",
+   "contract-nature",
+   "links"
+  ],
+  "limit": 3,
+  "paginationMode": "ITERATION",
+  "scope": "ALL",
+  "onlyLatestVersions": true
+ },
+ "response": {
+  "notices": [
+   {
+    "place-of-performance": [
+     "BE258",
+     "BEL",
+     "BE258",
+     "BEL"
+    ],
+    "title-proc": {
+     "nld": "EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem"
+    },
+    "deadline-receipt-tender-date-lot": [
+     "2026-11-26+01:00"
+    ],
+    "notice-type": "cn-standard",
+    "publication-number": "807536-2026",
+    "buyer-country": [
+     "BEL"
+    ],
+    "description-lot": {
+     "nld": [
+      "Het project beoogt in hoofdzaak het structureel voorkomen van wateroverlast in de dorpskern van Leisele. Door water gecontroleerd ruimte te geven in open ruimte buiten de bebouwde kern, wordt schade vermeden zonder problemen te verplaatsen naar andere locaties stroomafwaarts. Locatie 1 - klein retentiebekken : Er wordt een gecontroleerd overstromingsgebied ingericht in de vorm van een bufferbekken met actieve peilregeling via een schuifstuw. Deze maatregel is noodzakelijk om overstromingen ter hoogte van de Izenbergestraat te vermijden, waar water bij hevige neerslag vanuit het bovenstroomse gebied richting de dorpskern werd opgestuwd. Locatie 2 - groot retentiebekken : Ter hoogte van de Veurnestraat wordt een bestaande overwelfde waterloop opnieuw in open profiel aangelegd. Ook hier wordt de afvoer geregeld via een schuifconstructie, zodat water niet versneld maar gecontroleerd wordt afgevoerd wanneer dit stroomafwaarts veilig kan. De werken omvatten : allerhande werken, reliëfwijzigingen, detailontwatering, plaatselijk aanleg verhardingen en groenaanleg en -beheer"
+     ]
+    },
+    "classification-cpv": [
+     "45247270",
+     "45247270"
+    ],
+    "contract-nature": [
+     "works",
+     "works"
+    ],
+    "buyer-name": {
+     "nld": [
+      "Vlaamse Landmaatschappij"
+     ]
+    },
+    "publication-date": "2026-11-20+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/807536-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/807536-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/807536-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/807536-2026/pdf"
+     },
+     "pdfs": {
+      "NLD": "https://ted.europa.eu/nl/notice/807536-2026/pdfs"
+     },
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/807536-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/807536-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/807536-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/807536-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/807536-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/807536-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Belgium – Víztároló építése – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "lav": "Beļģija – Ūdenskrātuvju būvdarbi – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "swe": "Belgien – Anläggningsarbeten för regleringsmagasin – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "gle": "An Bheilg – Reservoir construction works – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "ell": "Βέλγιο – Κατασκευαστικές εργασίες δεξαμενής – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "spa": "Bélgica – Trabajos de construcción de embalses – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "est": "Belgia – Reservuaaride ehitustööd – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "nld": "België – Bouw van waterbekken – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "fin": "Belgia – Säännöstelyaltaiden rakennustyöt – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "pol": "Belgia – Budowa zbiorników – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "hrv": "Belgija – Građevinski radovi na rezervoarima – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "ces": "Belgie – Výstavba přehradních nádrží – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "dan": "Belgien – Arbejder i forbindelse med reservoirer – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "ron": "Belgia – Lucrări de construcţii de rezervoare – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "por": "Bélgica – Construção de reservatórios – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "slk": "Belgicko – Výstavba nádrží – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "fra": "Belgique – Travaux de construction de réservoirs – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "mlt": "Il-Belġju – Xogħol tal-kostruzzjoni tar-riżervaturi – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "deu": "Belgien – Bauarbeiten für Sammelbecken – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "lit": "Belgija – Rezervuarų statybos darbai – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "ita": "Belgio – Lavori di costruzione di serbatoi – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "bul": "Бeлгия – Строителни и монтажни работи на водохранилища – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "slv": "Belgija – Gradbena dela na zbiralnikih – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem",
+     "eng": "Belgium – Reservoir construction works – EUR Weerbare Westhoek in Werkelijkheid - Waterbuffering Alveringem"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "nld": "Het project beoogt in hoofdzaak het structureel voorkomen van wateroverlast in de dorpskern van Leisele. Door water gecontroleerd ruimte te geven in open ruimte buiten de bebouwde kern, wordt schade vermeden zonder problemen te verplaatsen naar andere locaties stroomafwaarts. Locatie 1 - klein retentiebekken : Er wordt een gecontroleerd overstromingsgebied ingericht in de vorm van een bufferbekken met actieve peilregeling via een schuifstuw. Deze maatregel is noodzakelijk om overstromingen ter hoogte van de Izenbergestraat te vermijden, waar water bij hevige neerslag vanuit het bovenstroomse gebied richting de dorpskern werd opgestuwd. Locatie 2 - groot retentiebekken : Ter hoogte van de Veurnestraat wordt een bestaande overwelfde waterloop opnieuw in open profiel aangelegd. Ook hier wordt de afvoer geregeld via een schuifconstructie, zodat water niet versneld maar gecontroleerd wordt afgevoerd wanneer dit stroomafwaarts veilig kan. De werken omvatten : allerhande werken, reliëfwijzigingen, detailontwatering, plaatselijk aanleg verhardingen en groenaanleg en -beheer"
+    }
+   },
+   {
+    "place-of-performance": [
+     "DEE06",
+     "DEU",
+     "DEE06",
+     "DEU"
+    ],
+    "title-proc": {
+     "deu": "Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow"
+    },
+    "deadline-receipt-tender-date-lot": [
+     "2026-11-30+01:00"
+    ],
+    "notice-type": "cn-standard",
+    "publication-number": "807371-2026",
+    "buyer-country": [
+     "DEU"
+    ],
+    "description-lot": {
+     "deu": [
+      "Umfang für max. mögliche Vertragslaufzeit: Chemietoiletten mit Desinfektionsmittelspender ca. 9.400 Stück Chemietoiletten mit Waschbecken ca. 100 Stück zusätzliche Entsorgungen/Wasserversorgung ca. 40 Stück mobile Handwaschstationen ca. 40 Stück"
+     ]
+    },
+    "classification-cpv": [
+     "90400000",
+     "24955000",
+     "90400000",
+     "24955000"
+    ],
+    "contract-nature": [
+     "services",
+     "services"
+    ],
+    "buyer-name": {
+     "deu": [
+      "Bundeswehr-Dienstleistungszentrum Burg"
+     ]
+    },
+    "publication-date": "2026-11-20+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/807371-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/807371-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/807371-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/807371-2026/pdf"
+     },
+     "pdfs": {
+      "DEU": "https://ted.europa.eu/de/notice/807371-2026/pdfs"
+     },
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/807371-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/807371-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/807371-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/807371-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/807371-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/807371-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Németország – Szennyvízzel kapcsolatos szolgáltatások – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "lav": "Vācija – Notekūdeņu pakalpojumi – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "swe": "Tyskland – Avloppshantering – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "gle": "An Ghearmáin – Sewage services – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "ell": "Γερμανία – Υπηρεσίες αποχέτευσης – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "spa": "Alemania – Servicios de alcantarillado – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "est": "Saksamaa – Reoveeteenused – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "nld": "Duitsland – Diensten in verband met afvalwater – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "fin": "Saksa – Viemäröinti – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "pol": "Niemcy – Usługi utylizacji nieczystości – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "hrv": "Njemačka – Usluge u području otpadnih voda – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "ces": "Německo – Kanalizace – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "dan": "Tyskland – Kloakvæsen – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "ron": "Germania – Servicii privind apele reziduale – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "por": "Alemanha – Serviços relacionados com águas residuais – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "slk": "Nemecko – Kanalizačné služby – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "fra": "Allemagne – Services des eaux usées – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "mlt": "Il-Ġermanja – Servizzi tad-drenaġġ – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "deu": "Deutschland – Dienstleistungen in der Abwasserbeseitigung – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "lit": "Vokietija – Nuotekų paslaugos – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "ita": "Germania – Servizi fognari – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "bul": "Гepмaния – Услуги, свързани с отпадъчни води – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "slv": "Nemčija – Storitve v zvezi z odplakami – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow",
+     "eng": "Germany – Sewage services – Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "deu": "Abschluss einer Rahmenvereinbarung über die Anmietung von Chemietoiletten und mobilen Handwaschstationen auf dem TrÜbPl Altengrabow"
+    }
+   },
+   {
+    "place-of-performance": [
+     "DEA42",
+     "DEU",
+     "DEA42",
+     "DEU"
+    ],
+    "title-proc": {
+     "deu": "Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh"
+    },
+    "deadline-receipt-tender-date-lot": [
+     "2027-01-14+01:00"
+    ],
+    "notice-type": "cn-standard",
+    "publication-number": "809380-2026",
+    "buyer-country": [
+     "DEU"
+    ],
+    "description-lot": {
+     "deu": [
+      "Gegenstand der Ausschreibung ist die einmalige Unterhaltungsreinigung von ca. 18.200 Sinkkästen ( in Nassschlammaufstellung bis 2,00 m Tiefe (DIN 4052)) und ggf. deren Anschlussleitungen an den Regenwasserhauptkanal (DN 150, Länge im Mittel 4,00 m) im Stadtgebiet von Gütersloh. Welche Sinkkästen über Anschlussleitungen verfügen, ist unbekannt. Es wird davon ausgegangen, dass ca. 12.000 Anschlussleitungen zu reinigen sind."
+     ]
+    },
+    "classification-cpv": [
+     "90470000",
+     "90641000",
+     "90470000",
+     "90641000"
+    ],
+    "contract-nature": [
+     "services",
+     "services"
+    ],
+    "buyer-name": {
+     "deu": [
+      "Stadt Gütersloh"
+     ]
+    },
+    "publication-date": "2026-11-20+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/809380-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/809380-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/809380-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/809380-2026/pdf"
+     },
+     "pdfs": {
+      "DEU": "https://ted.europa.eu/de/notice/809380-2026/pdfs"
+     },
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/809380-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/809380-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/809380-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/809380-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/809380-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/809380-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Németország – Szennyvízcsatorna-tisztítási szolgáltatások – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "lav": "Vācija – Notekcauruļu tīrīšanas pakalpojumi – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "swe": "Tyskland – Rensning av avlopp – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "gle": "An Ghearmáin – Sewer cleaning services – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "ell": "Γερμανία – Υπηρεσίες καθαρισμού αποχετεύσεων – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "spa": "Alemania – Servicios de limpieza de alcantarillas – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "est": "Saksamaa – Kanalisatsioonitorustiku puhastusteenused – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "nld": "Duitsland – Diensten voor rioolreiniging – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "fin": "Saksa – Viemäreiden puhdistaminen – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "pol": "Niemcy – Usługi czyszczenia kanałów ściekowych – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "hrv": "Njemačka – Usluge čišćenja kolektora otpadne vode – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "ces": "Německo – Čištění odpadů – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "dan": "Tyskland – Rensning af kloakledninger – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "ron": "Germania – Servicii de curăţare a canalelor de ape reziduale – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "por": "Alemanha – Serviços de limpeza de esgotos – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "slk": "Nemecko – Služby na čistenie kanálov na odpadovú vodu – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "fra": "Allemagne – Services de curage des égouts – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "mlt": "Il-Ġermanja – Servizzi ta' tindif ta' katusi tad-drenaġġ – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "deu": "Deutschland – Reinigung von Abwässerkanälen – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "lit": "Vokietija – Nuotekų kolektorių valymo paslaugos – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "ita": "Germania – Servizi di pulizia delle fognature – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "bul": "Гepмaния – Услуги по почистване на канализационни тръби, колектори или отводнителни канали – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "slv": "Nemčija – Storitve čiščenja odtočnih kanalov – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh",
+     "eng": "Germany – Sewer cleaning services – Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "deu": "Reinigung von Sinkkästen und deren Anschlussleitungen im Stadtgebiet Gütersloh"
+    }
+   }
+  ],
+  "totalNoticeCount": 1257,
+  "iterationNextToken": "AAABoft+suUAAh++Og2WCOfibprPB5P0bOT7ymA+q7yfxF9tGauaAruzfINIjObUhKdOapnkeNU8Q9dDio9nxs0TDmxohAD5B4kblifE60Ju8zqsP4BR",
+  "timedOut": false,
+  "_note": "Trimmed example (<=5 notices; links limited to ENG/DEU/NLD/MUL; fetched 2026-11-21). Real responses list all 24 languages."
+ }
+}

@@ -1,0 +1,330 @@
+{
+ "request": {
+  "query": "buyer-country IN (DEU NLD AUT BEL CHE LUX) AND publication-date>=today(-180) AND notice-type=cn-standard AND classification-cpv=45252* SORT BY publication-date DESC",
+  "fields": [
+   "publication-number",
+   "notice-title",
+   "title-proc",
+   "description-proc",
+   "description-lot",
+   "buyer-name",
+   "buyer-country",
+   "classification-cpv",
+   "publication-date",
+   "deadline-receipt-tender-date-lot",
+   "notice-type",
+   "form-type",
+   "estimated-value-proc",
+   "estimated-value-lot",
+   "total-value",
+   "place-of-performance",
+   "contract-nature",
+   "links"
+  ],
+  "limit": 3,
+  "page": 1,
+  "scope": "ALL",
+  "onlyLatestVersions": true
+ },
+ "response": {
+  "notices": [
+   {
+    "place-of-performance": [
+     "BE32D",
+     "BEL",
+     "BE32D",
+     "BEL"
+    ],
+    "title-proc": {
+     "fra": "Construction de la Station d'épuration de Strée"
+    },
+    "deadline-receipt-tender-date-lot": [
+     "2027-02-25+01:00"
+    ],
+    "notice-type": "cn-standard",
+    "publication-number": "810500-2026",
+    "buyer-country": [
+     "BEL"
+    ],
+    "description-lot": {
+     "fra": [
+      "Marché de travaux : Collecte des eaux urbaines résiduaires du bassin hydrographique de la Sambre. Construction de la station d’épuration de Strée. Le marché a pour objet premier les études, l'établissement des plans, la réalisation, la mise en service d'une station de traitement d’eaux usées domestiques, d’une capacité administrative équivalente à 1 125 EH pour l’épuration des eaux usées de l’entité de Strée dans la commune de Beaumont. L’implantation se fera sur le territoire de la commune de Thuin. Le contenu du marché et son contexte général d’exécution sont développés dans la partie technique du présent cahier des charges. Outre les études, les plans d'exécution, la réalisation et la mise en service de l’installation, l'entreprise a pour objet l'établissement des documents, autorisations, permis, prestations, fournitures, essais nécessaires à l'exécution des travaux, l'établissement d'un état des lieux avant et après travaux, dressé en présence du pouvoir adjudicateur ainsi que la réalisation des dossiers « après travaux » tels que décrit dans les clauses techniques. Les travaux sont situés en zone agricole soumise à aléa d’inondation faible par débordement. L’attention des soumissionnaires est attirée sur le fait que le Présent Cahier Spécial des Charges contient des clauses anti-dumping social (assorties de pénalités spéciales importantes) mises au point dans le cadre du Comité de Développement Stratégique de la Région de Charleroi et du Sud-Hainaut. Elles sont surlignées en gris dans le C.S.CH. En conséquence de quoi, les soumissionnaires sont fermement invités : - à en tenir compte dans l’élaboration de leur offre, le Pouvoir Adjudicateur se donnant les moyens de vérifier la conformité du chantier à celles-ci et de sanctionner en cas d’infraction ; - à compléter et joindre à l’offre la Déclaration sur l’honneur relative aux clauses anti-dumping social reprise en annexe du présent Cahier Spécial des Charges. L’absence de déclaration jointe à l’offre ou une déclaration jointe mais non complétée sera considérée comme révélant l’intention du non-respect des clauses contre le dumping social et, en conséquence, considérée comme une irrégularité substantielle. Le contenu du marché et son contexte général d’exécution sont développés dans la partie technique du présent cahier des charges."
+     ]
+    },
+    "classification-cpv": [
+     "45000000",
+     "45252100"
+    ],
+    "contract-nature": [
+     "works",
+     "works"
+    ],
+    "buyer-name": {
+     "fra": [
+      "Igretec"
+     ]
+    },
+    "publication-date": "2026-11-20+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/810500-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/810500-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/810500-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/810500-2026/pdf"
+     },
+     "pdfs": {},
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/810500-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/810500-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/810500-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/810500-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/810500-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/810500-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Belgium – Építési munkák – Construction de la Station d'épuration de Strée",
+     "lav": "Beļģija – Celtniecības darbi – Construction de la Station d'épuration de Strée",
+     "swe": "Belgien – Anläggningsarbete – Construction de la Station d'épuration de Strée",
+     "gle": "An Bheilg – Construction work – Construction de la Station d'épuration de Strée",
+     "ell": "Βέλγιο – Κατασκευαστικές εργασίες – Construction de la Station d'épuration de Strée",
+     "spa": "Bélgica – Trabajos de construcción – Construction de la Station d'épuration de Strée",
+     "est": "Belgia – Ehitustööd – Construction de la Station d'épuration de Strée",
+     "nld": "België – Bouwwerkzaamheden – Construction de la Station d'épuration de Strée",
+     "fin": "Belgia – Rakennustyöt – Construction de la Station d'épuration de Strée",
+     "pol": "Belgia – Roboty budowlane – Construction de la Station d'épuration de Strée",
+     "hrv": "Belgija – Građevinski radovi – Construction de la Station d'épuration de Strée",
+     "ces": "Belgie – Stavební práce – Construction de la Station d'épuration de Strée",
+     "dan": "Belgien – Bygge- og anlægsarbejder – Construction de la Station d'épuration de Strée",
+     "ron": "Belgia – Lucrări de construcţii – Construction de la Station d'épuration de Strée",
+     "por": "Bélgica – Construção – Construction de la Station d'épuration de Strée",
+     "slk": "Belgicko – Stavebné práce – Construction de la Station d'épuration de Strée",
+     "fra": "Belgique – Travaux de construction – Construction de la Station d'épuration de Strée",
+     "mlt": "Il-Belġju – Xogħol tal-kostruzzjoni – Construction de la Station d'épuration de Strée",
+     "deu": "Belgien – Bauarbeiten – Construction de la Station d'épuration de Strée",
+     "lit": "Belgija – Statybos darbai – Construction de la Station d'épuration de Strée",
+     "ita": "Belgio – Lavori di costruzione – Construction de la Station d'épuration de Strée",
+     "bul": "Бeлгия – Строителни и монтажни работи – Construction de la Station d'épuration de Strée",
+     "slv": "Belgija – Gradbena dela – Construction de la Station d'épuration de Strée",
+     "eng": "Belgium – Construction work – Construction de la Station d'épuration de Strée"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "fra": "Marché de travaux : Collecte des eaux urbaines résiduaires du bassin hydrographique de la Sambre. Construction de la station d’épuration de Strée. Le marché a pour objet premier les études, l'établissement des plans, la réalisation, la mise en service d'une station de traitement d’eaux usées domestiques, d’une capacité administrative équivalente à 1 125 EH pour l’épuration des eaux usées de l’entité de Strée dans la commune de Beaumont. L’implantation se fera sur le territoire de la commune de Thuin. Le contenu du marché et son contexte général d’exécution sont développés dans la partie technique du présent cahier des charges. Outre les études, les plans d'exécution, la réalisation et la mise en service de l’installation, l'entreprise a pour objet l'établissement des documents, autorisations, permis, prestations, fournitures, essais nécessaires à l'exécution des travaux, l'établissement d'un état des lieux avant et après travaux, dressé en présence du pouvoir adjudicateur ainsi que la réalisation des dossiers « après travaux » tels que décrit dans les clauses techniques. Les travaux sont situés en zone agricole soumise à aléa d’inondation faible par débordement. L’attention des soumissionnaires est attirée sur le fait que le Présent Cahier Spécial des Charges contient des clauses anti-dumping social (assorties de pénalités spéciales importantes) mises au point dans le cadre du Comité de Développement Stratégique de la Région de Charleroi et du Sud-Hainaut. Elles sont surlignées en gris dans le C.S.CH. En conséquence de quoi, les soumissionnaires sont fermement invités : - à en tenir compte dans l’élaboration de leur offre, le Pouvoir Adjudicateur se donnant les moyens de vérifier la conformité du chantier à celles-ci et de sanctionner en cas d’infraction ; - à compléter et joindre à l’offre la Déclaration sur l’honneur relative aux clauses anti-dumping social reprise en annexe du présent Cahier Spécial des Charges. L’absence de déclaration jointe à l’offre ou une déclaration jointe mais non complétée sera considérée comme révélant l’intention du non-respect des clauses contre le dumping social et, en conséquence, considérée comme une irrégularité substantielle. Le contenu du marché et son contexte général d’exécution sont développés dans la partie technique du présent cahier des charges."
+    }
+   },
+   {
+    "place-of-performance": [
+     "DEE09",
+     "DEU",
+     "DEE09",
+     "DEU"
+    ],
+    "title-proc": {
+     "deu": "Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken"
+    },
+    "deadline-receipt-tender-date-lot": [
+     "2026-12-22+01:00"
+    ],
+    "notice-type": "cn-standard",
+    "publication-number": "806435-2026",
+    "buyer-country": [
+     "DEU"
+    ],
+    "description-lot": {
+     "deu": [
+      "Der WAHB stellt auf der Kläranlage Silstedt das Reinigungsverfahren von aerober Schlammstabilisierung auf anaerobe Schlammstabilisierung um. Dazu werden eine Vorklärung, zwei Faultürme, ein Gasspeicher, zwei BHKWs und eine Erweiterung eines Gebäudes gebaut. In diesem Leistungsverzeichnis ist der Räumer der Vorklärung ausgeschrieben. Wesentliche Leistungsumfänge sind ein Kettenräumer für Rechteckbecken sowohl für den Schwimmschlamm als auch für den Bodenschlamm inkl. einer Funktions- und Steuerungsbeschreibung. Weitere Leistungen wie Pumpen, Rohrleitungen oder bautechnische Leistungen sind nicht in diesem LOS enthalten."
+     ]
+    },
+    "classification-cpv": [
+     "45252100",
+     "45252100"
+    ],
+    "contract-nature": [
+     "works",
+     "works"
+    ],
+    "buyer-name": {
+     "deu": [
+      "Wasser- und Abwasserverband Holtemme-Bode"
+     ]
+    },
+    "publication-date": "2026-11-19+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/806435-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/806435-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/806435-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/806435-2026/pdf"
+     },
+     "pdfs": {
+      "DEU": "https://ted.europa.eu/de/notice/806435-2026/pdfs"
+     },
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/806435-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/806435-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/806435-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/806435-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/806435-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/806435-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Németország – Szennyvíztisztító mű építési munkái – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "lav": "Vācija – Notekūdeņu attīrīšanas iekārtas celtniecības darbi – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "swe": "Tyskland – Byggnation av anläggning för behandling av avlopp – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "gle": "An Ghearmáin – Sewage-treatment plant construction work – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "ell": "Γερμανία – Κατασκευαστικές εργασίες για σταθμούς επεξεργασίας ακάθαρτων υδάτων – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "spa": "Alemania – Trabajos de construcción de plantas depuradoras de aguas residuales – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "est": "Saksamaa – Reoveepuhastusjaamade ehitustööd – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "nld": "Duitsland – Bouwen van rioolwaterzuiveringsinstallatie – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "fin": "Saksa – Jätevedenpuhdistamojen rakennustyöt – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "pol": "Niemcy – Roboty budowlane w zakresie zakładów oczyszczania ścieków – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "hrv": "Njemačka – Građevinski radovi na uređaju za obradu otpadnih voda – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "ces": "Německo – Výstavba čistíren odpadních vod – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "dan": "Tyskland – Bygge-anlægsarbejde: rensningsanlæg – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "ron": "Germania – Lucrări de construcţii de staţii de epurare – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "por": "Alemanha – Construção de estação de tratamento de esgotos – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "slk": "Nemecko – Stavebné práce na čističkách splaškov – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "fra": "Allemagne – Travaux de construction de stations d'épuration – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "mlt": "Il-Ġermanja – Xogħol ta' kostruzzjoni ta' impjant għat-trattament tad-drenaġġ – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "deu": "Deutschland – Bau von Kläranlagen – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "lit": "Vokietija – Nuotekų valymo įrenginių statybos darbai – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "ita": "Germania – Lavori di costruzione di impianti di depurazione delle acque di scarico – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "bul": "Гepмaния – Строителни и монтажни работи по общо изграждане на пречиствателни станции за битови отпадъчни води – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "slv": "Nemčija – Gradbena dela na komunalni čistilni napravi – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken",
+     "eng": "Germany – Sewage-treatment plant construction work – Projekt KA Silstedt - Faulung - Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "deu": "Los 8 Maschinentechnik Räumeinrichtung Vorklärbecken"
+    }
+   },
+   {
+    "place-of-performance": [
+     "DEF0D",
+     "DEU",
+     "DEF0D",
+     "DEF0D",
+     "DEF0D",
+     "DEF0D",
+     "DEU",
+     "DEU",
+     "DEU",
+     "DEU"
+    ],
+    "title-proc": {
+     "deu": "Erweiterung der Kläranlage - Neubau mechanische Vorreinigung"
+    },
+    "deadline-receipt-tender-date-lot": [
+     "2027-01-19+01:00",
+     "2027-01-19+01:00",
+     "2027-01-19+01:00",
+     "2027-01-19+01:00"
+    ],
+    "notice-type": "cn-standard",
+    "publication-number": "801191-2026",
+    "buyer-country": [
+     "DEU"
+    ],
+    "description-lot": {
+     "deu": [
+      "Die Leistungen umfassen insbesondere die Baustelleneinrichtung und -sicherung, die Baufeldfreimachung sowie den Rückbau vorhandener Bauwerke, Rohrleitungen, Verkehrsflächen und Einfriedungen. Weiterhin sind Verbau- und Spundwandarbeiten sowie Erdarbeiten für das neue Rechengebäude einschließlich Kellerbereich, die Biofilteranlage und die erforderlichen Schächte auszuführen. Zum Leistungsumfang gehören außerdem die Herstellung von Rohr- und Kabelgräben, die Lieferung und Verlegung der erforderlichen erdverlegten Rohrleitungen, die Herstellung von Schächten und Kabelleerrohren sowie die Wiederherstellung und Anpassung von Verkehrsflächen und Außenanlagen einschließlich Einfriedungen. Ergänzend sind die erforderlichen Bodenarbeiten, Verfüllungen, Verdichtungsprüfungen und Kamerabefahrungen durchzuführen.",
+      "Die Leistungen umfassen im Wesentlichen die Hochbauarbeiten für das neue Rechengebäude einschließlich Kellerbereich sowie die Herstellung der Bodenplatte der zugehörigen Biofilteranlage. Hierzu gehören insbesondere Mauer- und Stahlbetonarbeiten einschließlich Fundamente und Bodenplatte, die Ausbildung des Kellerbereichs als wasserundurchlässige Konstruktion (\"Weiße Wanne\") sowie die erforderlichen Abdichtungsarbeiten. Weiterhin sind Gerüstbau-, Zimmer- und Trockenbau-, Dachdecker- und Klempnerarbeiten, Stahlbauarbeiten sowie der Einbau von Sektionaltoren, Außentüren und Fenstern auszuführen. Ergänzt wird der Leistungsumfang durch Putz-, Fliesen- und Malerarbeiten sowie die abschließende Baureinigung.",
+      "Die Leistungen umfassen die Lieferung, Montage und Inbetriebnahme der maschinentechnischen Ausrüstung für die neue mechanische Reinigungsstufe sowie die zugehörigen Bauwerke und peripheren Anlagen. Wesentlicher Bestandteil ist die Ausstattung mit zwei Rechen-Sandfang-Anlagen einschließlich Rechengutwaschpressen und Sandwäscher sowie einer Biofilteranlage und den zugehörigen Abluftanlagen für Räume und Maschinen. Darüber hinaus umfasst der Leistungsumfang die maschinentechnische Ausstattung des umgebauten Zulaufgerinnes einschließlich Zulaufschacht und Provisorium, des neu zu errichtenden MID-Schachts und des Verteilerschachts. Hierzu gehören insbesondere Edelstahlrohrleitungen und Armaturen, Stahlbaukonstruktionen, Geländer, Treppen und Gitterrostebenen sowie weitere zugehörige Ausrüstungs- und Montagearbeiten.",
+      "Die Leistungen umfassen die elektrotechnische Ausrüstung sowie die Mess-, Steuerungs- und Regelungstechnik für die neue mechanische Vorreinigungsstufe und die zugehörigen Bauwerke. Dazu gehören die Niederspannungsschaltanlage einschließlich der zugehörigen Klimatisierung, die Automatisierungstechnik und das Prozessleitsystem sowie die erforderliche Messtechnik für das Zulauf- und Abschlagbauwerk, das Verteilerbauwerk, den MID-Schacht, die Vorreinigung und den Verteilerschacht. Weiterhin umfasst der Leistungsumfang die elektrische Installation einschließlich Installationsgeräten, Beleuchtungsanlagen, Kabeln und Anschlüssen sowie erforderliche Umbau- und Demontagearbeiten. Ergänzend sind Doppelbodenarbeiten, Erdungs- und Blitzschutzanlagen sowie die Projektierung, Inbetriebnahme und Dokumentation der elektrotechnischen und automatisierungstechnischen Ausrüstung auszuführen."
+     ]
+    },
+    "classification-cpv": [
+     "45252100",
+     "45252130",
+     "42996500",
+     "45221250",
+     "45220000",
+     "45221250",
+     "45220000",
+     "45350000",
+     "45252130"
+    ],
+    "contract-nature": [
+     "works",
+     "works",
+     "works",
+     "works",
+     "works"
+    ],
+    "buyer-name": {
+     "deu": [
+      "Zweckverband Mittelzentrum Bad Segeberg - Wahlstedt - Der Verbandsvorsteher"
+     ]
+    },
+    "publication-date": "2026-11-18+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/801191-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/801191-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/801191-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/801191-2026/pdf"
+     },
+     "pdfs": {
+      "DEU": "https://ted.europa.eu/de/notice/801191-2026/pdfs"
+     },
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/801191-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/801191-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/801191-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/801191-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/801191-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/801191-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Németország – Szennyvíztisztító mű építési munkái – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "lav": "Vācija – Notekūdeņu attīrīšanas iekārtas celtniecības darbi – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "swe": "Tyskland – Byggnation av anläggning för behandling av avlopp – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "gle": "An Ghearmáin – Sewage-treatment plant construction work – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "ell": "Γερμανία – Κατασκευαστικές εργασίες για σταθμούς επεξεργασίας ακάθαρτων υδάτων – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "spa": "Alemania – Trabajos de construcción de plantas depuradoras de aguas residuales – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "est": "Saksamaa – Reoveepuhastusjaamade ehitustööd – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "nld": "Duitsland – Bouwen van rioolwaterzuiveringsinstallatie – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "fin": "Saksa – Jätevedenpuhdistamojen rakennustyöt – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "pol": "Niemcy – Roboty budowlane w zakresie zakładów oczyszczania ścieków – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "hrv": "Njemačka – Građevinski radovi na uređaju za obradu otpadnih voda – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "ces": "Německo – Výstavba čistíren odpadních vod – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "dan": "Tyskland – Bygge-anlægsarbejde: rensningsanlæg – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "ron": "Germania – Lucrări de construcţii de staţii de epurare – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "por": "Alemanha – Construção de estação de tratamento de esgotos – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "slk": "Nemecko – Stavebné práce na čističkách splaškov – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "fra": "Allemagne – Travaux de construction de stations d'épuration – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "mlt": "Il-Ġermanja – Xogħol ta' kostruzzjoni ta' impjant għat-trattament tad-drenaġġ – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "deu": "Deutschland – Bau von Kläranlagen – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "lit": "Vokietija – Nuotekų valymo įrenginių statybos darbai – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "ita": "Germania – Lavori di costruzione di impianti di depurazione delle acque di scarico – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "bul": "Гepмaния – Строителни и монтажни работи по общо изграждане на пречиствателни станции за битови отпадъчни води – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "slv": "Nemčija – Gradbena dela na komunalni čistilni napravi – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung",
+     "eng": "Germany – Sewage-treatment plant construction work – Erweiterung der Kläranlage - Neubau mechanische Vorreinigung"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "deu": "Der Zweckverband Mittelzentrum Bad Segeberg - Wahlstedt - Der Verbandsvorsteher - ist Betreiber der Kläranlage in Bad Segeberg. Gegenstand des Auftrags ist der Neubau der mechanischen Vorreinigungsstufe auf der Kläranlage, Burgfeldstraße 81, 23795 Bad Segeberg unterteilt in 4 Lose. Die Maßnahme ist Bestandteil der abschnittsweisen Erweiterung der Kläranlage zur Erhöhung der Ausbaukapazität auf rund 50.000 Einwohnerwerte (EW). Die Errichtung der neuen mechanischen Vorreinigung erfolgt im Rahmen des 1. Bauabschnitts. Die Leistungen der einzelnen Fachlose sind baulich und technisch aufeinander abgestimmt und bilden gemeinsam die Grundlage für die Herstellung der neuen mechanischen Vorreinigung. Los 1 - Tiefbau Die Leistungen umfassen insbesondere die Baustelleneinrichtung und -sicherung, die Baufeldfreimachung sowie den Rückbau vorhandener Bauwerke, Rohrleitungen, Verkehrsflächen und Einfriedungen. Weiterhin sind Verbau- und Spundwandarbeiten sowie Erdarbeiten für das neue Rechengebäude einschließlich Kellerbereich, die Biofilteranlage und die erforderlichen Schächte auszuführen. Zum Leistungsumfang gehören außerdem die Herstellung von Rohr- und Kabelgräben, die Lieferung und Verlegung der erforderlichen erdverlegten Rohrleitungen, die Herstellung von Schächten und Kabelleerrohren sowie die Wiederherstellung und Anpassung von Verkehrsflächen und Außenanlagen einschließlich Einfriedungen. Ergänzend sind die erforderlichen Bodenarbeiten, Verfüllungen, Verdichtungsprüfungen und Kamerabefahrungen durchzuführen. Der vorgesehene Ausführungszeitraum für das Los 1 ist April - Dezember 2027. Los 2 - Hochbau Die Leistungen umfassen im Wesentlichen die Hochbauarbeiten für das neue Rechengebäude einschließlich Kellerbereich sowie die Herstellung der Bodenplatte der zugehörigen Biofilteranlage. Hierzu gehören insbesondere Mauer- und Stahlbetonarbeiten einschließlich Fundamente und Bodenplatte, die Ausbildung des Kellerbereichs als wasserundurchlässige Konstruktion (\"Weiße Wanne\") sowie die erforderlichen Abdichtungsarbeiten. Weiterhin sind Gerüstbau-, Zimmer- und Trockenbau-, Dachdecker- und Klempnerarbeiten, Stahlbauarbeiten sowie der Einbau von Sektionaltoren, Außentüren und Fenstern auszuführen. Ergänzt wird der Leistungsumfang durch Putz-, Fliesen- und Malerarbeiten sowie die abschließende Baureinigung. Der vorgesehene Ausführungszeitraum für das Los 2 ist Mai - November 2027. Los 3 - Maschinentechnik Die Leistungen umfassen die Lieferung, Montage und Inbetriebnahme der maschinentechnischen Ausrüstung für die neue mechanische Reinigungsstufe sowie die zugehörigen Bauwerke und peripheren Anlagen. Wesentlicher Bestandteil ist die Ausstattung mit zwei Rechen-Sandfang-Anlagen einschließlich Rechengutwaschpressen und Sandwäscher sowie einer Biofilteranlage und den zugehörigen Abluftanlagen für Räume und Maschinen. Darüber hinaus umfasst der Leistungsumfang die maschinentechnische Ausstattung des umgebauten Zulaufgerinnes einschließlich Zulaufschacht und Provisorium, des neu zu errichtenden MID-Schachts und des Verteilerschachts. Hierzu gehören insbesondere Edelstahlrohrleitungen und Armaturen, Stahlbaukonstruktionen, Geländer, Treppen und Gitterrostebenen sowie weitere zugehörige Ausrüstungs- und Montagearbeiten. Der vorgesehene Ausführungszeitraum für das Los 3 ist April 2027 bis April 2028. Los 4 - EMSR-Technik Die Leistungen umfassen die elektrotechnische Ausrüstung sowie die Mess-, Steuerungs- und Regelungstechnik für die neue mechanische Vorreinigungsstufe und die zugehörigen Bauwerke. Dazu gehören die Niederspannungsschaltanlage einschließlich der zugehörigen Klimatisierung, die Automatisierungstechnik und das Prozessleitsystem sowie die erforderliche Messtechnik für das Zulauf- und Abschlagbauwerk, das Verteilerbauwerk, den MID-Schacht, die Vorreinigung und den Verteilerschacht. Weiterhin umfasst der Leistungsumfang die elektrische Installation einschließlich Installationsgeräten, Beleuchtungsanlagen, Kabeln und Anschlüssen sowie erforderliche Umbau- und Demontagearbeiten. Ergänzend sind Doppelbodenarbeiten, Erdungs- und Blitzschutzanlagen sowie die Projektierung, Inbetriebnahme und Dokumentation der elektrotechnischen und automatisierungstechnischen Ausrüstung auszuführen. Der vorgesehene Ausführungszeitraum für das Los 4 ist Juli 2027 bis April 2028. Die Ausführungszeit für den 1. Bauabschnitt beläuft sich auf insgesamt 12 Monate und wird losübergreifend errichtet. Fristen und Einzeltermine sind dem beigefügten vorläufigen Bauzeitenplan zu entnehmen. Die Arbeiten sind auf dem Gelände der bestehenden Kläranlage unter Berücksichtigung des laufenden Anlagenbetriebs sowie der örtlichen Gegebenheiten und der Vorgaben zum Umwelt- und Artenschutz auszuführen."
+    }
+   }
+  ],
+  "totalNoticeCount": 197,
+  "iterationNextToken": null,
+  "timedOut": false,
+  "_note": "Trimmed example (<=5 notices; links limited to ENG/DEU/NLD/MUL; fetched 2026-11-21). Real responses list all 24 languages."
+ }
+}
