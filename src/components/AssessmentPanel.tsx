@@ -1,3 +1,5 @@
+import { AnalyzeTenderForm } from "@/components/AnalyzeTenderForm";
+import { localAnalysisEnabled } from "@/lib/ai/local-analysis";
 import { SyntheticTag } from "@/components/SyntheticTag";
 import { formatDateTime } from "@/lib/tenders/format";
 import type { TenderDetail } from "@/lib/tenders/queries";
@@ -17,9 +19,11 @@ function BulletList({ title, items }: { title: string; items: string[] }) {
 }
 
 /** Right-hand mint panel: what the AI suggests, with checkable evidence. */
-export function AssessmentPanel({
+export async function AssessmentPanel({
+  tenderId,
   analysis,
 }: {
+  tenderId: string;
   analysis: TenderDetail["analysis"];
 }) {
   return (
@@ -32,9 +36,15 @@ export function AssessmentPanel({
         {analysis && !analysis.isFixture && analysis.isRecorded ? <SyntheticTag label="Recorded result" /> : null}
       </div>
 
+      {await localAnalysisEnabled() ? (
+        <AnalyzeTenderForm key={tenderId} tenderId={tenderId} />
+      ) : (
+        <p className="my-3 text-sm text-ink-2">Recorded replay is available in the local app.</p>
+      )}
+
       {!analysis ? (
         <div className="mt-3 rounded-[4px] border border-dashed border-mint-line bg-surface p-4">
-          <p className="font-semibold">Analysis has not run yet</p>
+          <p className="font-semibold">No assessment yet</p>
           <p className="mt-1 text-sm text-ink-2">
             This tender has no AI assessment. You can still read the original notice and make your own decision.
           </p>
