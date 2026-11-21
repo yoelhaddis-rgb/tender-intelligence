@@ -193,6 +193,7 @@
     "brand": "Wilo Martin",
     "category": "Maritime wastewater (MBR)",
     "name": "MBR marine sewage treatment plants (BMA series)",
+    "productNames": ["BMA"],
     "description": "Complete on-board sewage and greywater treatment systems based on MBR technology for ships, offered in several lines for standard ships, river vessels, cruise ships, extended nutrient removal and super-yachts. Systems are compact and tailored to each vessel.",
     "applications": [
       "cruise ships",
@@ -335,6 +336,7 @@
     "brand": "Wilo Martin",
     "category": "Drinking water (ultrafiltration)",
     "name": "Drinking-water ultrafiltration units (Aqua CUBE, Cube Mini, paul)",
+    "productNames": ["Aqua CUBE", "Cube Mini", "paul"],
     "description": "Membrane-based drinking water treatment: the Aqua CUBE is a compact, mobile modular plug-and-play unit; Cube Mini and the portable 'paul' water backpack target disaster and remote areas. Modular filter systems for municipal use are also mentioned.",
     "applications": [
       "disaster relief and remote areas",
@@ -470,6 +472,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Flow regulation / throttling",
     "name": "Flow regulators and discharge throttles (HydroSlide, HydroEddy, ElectroSlide, HydroLimiter, HydroMaxx)",
+    "productNames": ["HydroSlide", "HydroEddy", "ElectroSlide", "HydroLimiter", "HydroMaxx"],
     "description": "Range of discharge controllers for sewers, stormwater tanks and flood-retention basins, from energy-free mechanical regulators and vortex throttles without moving parts to sensor-controlled systems. They keep outflow constant or limit it during heavy rain.",
     "applications": [
       "stormwater retention and storage tanks",
@@ -527,6 +530,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Sewer network management",
     "name": "HydroStyx discharge brake",
+    "productNames": ["HydroStyx"],
     "description": "Energy-free brake installed in sewer shafts in a cascade to delay discharge and use unused sewer volume as storage during heavy rain. Intended as an alternative to building additional attenuation tanks or enlarging sewers.",
     "applications": [
       "combined and separate sewer systems",
@@ -571,6 +575,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Sewer network management",
     "name": "HydroBend weir gates (adjustable overflow weirs)",
+    "productNames": ["HydroBend"],
     "description": "Hinged weir gates mounted on overflow weirs of storm retention tanks and in channels. They hold the water level until an overflow occurs, then collapse in proportion to flow, thereby increasing usable storage volume and reducing overflow frequency. Operation can be electric, hydraulic or counterweight-based without external energy.",
     "applications": [
       "stormwater retention tanks",
@@ -621,6 +626,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Tank and sewer flushing",
     "name": "Flushing systems for tanks and sewers (HydroSelf, HydroGuard, HydroFlush)",
+    "productNames": ["HydroSelf", "HydroGuard", "HydroFlush"],
     "description": "Automatic flushing equipment for stormwater tanks and sewers: gate and tipping-bucket flushers, radial tank flushers, inverted-siphon flushes for culverts and sewer flushing with flush/downsurge waves. Includes siphon flushers for initial sewer sections.",
     "applications": [
       "stormwater retention tanks",
@@ -672,6 +678,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Sewer network management",
     "name": "HydroGuard flushing and impounding protection (Kanalnetzbewirtschaftung)",
+    "productNames": ["HydroGuard"],
     "description": "Swivel-mounted impounding shield for managing large sewers and sewer networks: controlled impounding, temporary detention and flushing of sewers with the stored water. Controlled by a local PLC with level measurement, and extendable step by step.",
     "applications": [
       "large sewers and sewer networks",
@@ -717,6 +724,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Sewer network management",
     "name": "HydroPass separating unit / canal separator",
+    "productNames": ["HydroPass"],
     "description": "Prefabricated, fully equipped structures for combined and separate sewer systems. The separating unit acts as a small combined sewer overflow (CSO) with flow regulator, emergency weir, overflow weir and baffle plate; the canal separator splits off excess flow in a small chamber.",
     "applications": [
       "combined sewer systems",
@@ -770,6 +778,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Sewer network management",
     "name": "HydroSwitch sewage switch (diversion of misconnected foul flow)",
+    "productNames": ["HydroSwitch"],
     "description": "Manhole-based, energy-free system that diverts wrongly connected foul water out of surface-water sewers to the foul sewer in dry weather and closes during storms to avoid overloading the foul system.",
     "applications": [
       "separate sewer systems with misconnections",
@@ -813,6 +822,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Solids removal / screening",
     "name": "Solids removal at overflows (HydroScreen, HydroClean, HydroSpin, HydroTwister, HydroBoard)",
+    "productNames": ["HydroScreen", "HydroClean", "HydroSpin", "HydroTwister", "HydroBoard"],
     "description": "Screens and separators that retain coarse, suspended and floating solids at combined sewer overflows and discharges: modular fine bar screens, self-cleaning brush screens, floatables removal without external energy, a dynamic vortex separator and baffle (scum board) systems.",
     "applications": [
       "combined sewer overflows (CSO)",
@@ -865,6 +875,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Stormwater treatment",
     "name": "Particle separators and skimmers for stormwater treatment (HydroM.E.S.I, HydroSeparator, HydroSurf)",
+    "productNames": ["HydroM.E.S.I", "HydroSeparator", "HydroSurf"],
     "description": "Lamella and inclined-plate particle separators (moving or static lamellae), a two-phase compact separator with automatic cleaning, and skimmer/decanter units for continuous removal of floating solids or clear water.",
     "applications": [
       "stormwater treatment before discharge",
@@ -915,6 +926,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Shutoff and backwater protection",
     "name": "HydroFlap backwater (non-return) flaps and float-controlled flap valves",
+    "productNames": ["HydroFlap"],
     "description": "Non-return flaps that protect canals and structures from backwater, and float-controlled flap valves for flood protection of sewer storage structures and pump sumps.",
     "applications": [
       "sewer outlets to watercourses",
@@ -960,6 +972,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Flood protection",
     "name": "Mobile and fixed flood protection (HydroSwizz, HydroBeam, HydroLatch)",
+    "productNames": ["HydroSwizz", "HydroBeam", "HydroLatch"],
     "description": "Quick-setup flood barriers, stoplog (dam-beam) systems for uneven terrain, mobile sewer blocking systems, custom building protection and flood gates / flaps for sewer networks and watercourses.",
     "applications": [
       "municipal flood protection",
@@ -1014,6 +1027,7 @@
     "brand": "Wilo Steinhardt",
     "category": "Flood retention",
     "name": "Equipment for flood retention basins (HydroLatch HRB, HydroSlide MINI, HydroMaxx)",
+    "productNames": ["HydroLatch HRB", "HydroSlide MINI", "HydroMaxx"],
     "description": "Long-life, low-maintenance equipment for technical flood retention (Hochwasserrückhaltebecken), including compact rotating-plate flow regulators and an energy-free discharge control for large retention heights.",
     "applications": [
       "flood retention basins (HRB)",
