@@ -1,0 +1,469 @@
+{
+ "request": {
+  "query": "buyer-country IN (DEU NLD AUT BEL CHE LUX) AND publication-date>=today(-180) AND notice-type=cn-standard AND classification-cpv=42122* SORT BY publication-date DESC",
+  "fields": [
+   "publication-number",
+   "notice-title",
+   "title-proc",
+   "description-proc",
+   "description-lot",
+   "buyer-name",
+   "buyer-country",
+   "classification-cpv",
+   "publication-date",
+   "deadline-receipt-tender-date-lot",
+   "notice-type",
+   "form-type",
+   "estimated-value-proc",
+   "estimated-value-lot",
+   "total-value",
+   "place-of-performance",
+   "contract-nature",
+   "links"
+  ],
+  "limit": 3,
+  "page": 1,
+  "scope": "ALL",
+  "onlyLatestVersions": true
+ },
+ "response": {
+  "notices": [
+   {
+    "place-of-performance": [
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BE211",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL",
+     "BEL"
+    ],
+    "title-proc": {
+     "nld": "Raamcontract kleine pompstations"
+    },
+    "notice-type": "cn-standard",
+    "publication-number": "804030-2026",
+    "buyer-country": [
+     "BEL"
+    ],
+    "description-lot": {
+     "nld": [
+      "Perceel 1 - regio West",
+      "Perceel 2 - regio Oost"
+     ]
+    },
+    "classification-cpv": [
+     "42122220",
+     "42122220",
+     "42122220"
+    ],
+    "contract-nature": [
+     "supplies",
+     "supplies",
+     "supplies"
+    ],
+    "buyer-name": {
+     "nld": [
+      "Aquafin NV"
+     ]
+    },
+    "publication-date": "2026-11-19+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/804030-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/804030-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/804030-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/804030-2026/pdf"
+     },
+     "pdfs": {
+      "NLD": "https://ted.europa.eu/nl/notice/804030-2026/pdfs"
+     },
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/804030-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/804030-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/804030-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/804030-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/804030-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/804030-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Belgium – Szennyvízszivattyú – Raamcontract kleine pompstations",
+     "lav": "Beļģija – Notekūdeņu sūkņi – Raamcontract kleine pompstations",
+     "swe": "Belgien – Avloppspumpar – Raamcontract kleine pompstations",
+     "gle": "An Bheilg – Sewage pumps – Raamcontract kleine pompstations",
+     "ell": "Βέλγιο – Αντλίες αποχέτευσης – Raamcontract kleine pompstations",
+     "spa": "Bélgica – Bombas para aguas residuales – Raamcontract kleine pompstations",
+     "est": "Belgia – Reoveepumbad – Raamcontract kleine pompstations",
+     "nld": "België – Afvalwaterpompen – Raamcontract kleine pompstations",
+     "fin": "Belgia – Jätevesipumput – Raamcontract kleine pompstations",
+     "pol": "Belgia – Pompy ściekowe – Raamcontract kleine pompstations",
+     "hrv": "Belgija – Crpke za fekalne vode – Raamcontract kleine pompstations",
+     "ces": "Belgie – Čerpadla na odpadní vody – Raamcontract kleine pompstations",
+     "dan": "Belgien – Afløbspumper – Raamcontract kleine pompstations",
+     "ron": "Belgia – Pompe de ape reziduale – Raamcontract kleine pompstations",
+     "por": "Bélgica – Bombas para águas residuais – Raamcontract kleine pompstations",
+     "slk": "Belgicko – Čerpadlá odpadových vôd – Raamcontract kleine pompstations",
+     "fra": "Belgique – Pompes à eaux d'égouts – Raamcontract kleine pompstations",
+     "mlt": "Il-Belġju – Pompi tad-dranaġġ – Raamcontract kleine pompstations",
+     "deu": "Belgien – Abwasserpumpen – Raamcontract kleine pompstations",
+     "lit": "Belgija – Nuotekų siurbliai – Raamcontract kleine pompstations",
+     "ita": "Belgio – Pompe per fognature – Raamcontract kleine pompstations",
+     "bul": "Бeлгия – Помпи за отпадни води – Raamcontract kleine pompstations",
+     "slv": "Belgija – Črpalke za odplake – Raamcontract kleine pompstations",
+     "eng": "Belgium – Sewage pumps – Raamcontract kleine pompstations"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "nld": "Raamcontract kleine pompstations"
+    }
+   },
+   {
+    "place-of-performance": [
+     "AL022",
+     "ALB",
+     "AL022",
+     "AL022",
+     "ALB",
+     "ALB"
+    ],
+    "title-proc": {
+     "deu": "Biological and Microbiological Laboratory Equipment & Digital PCR"
+    },
+    "deadline-receipt-tender-date-lot": [
+     "2026-12-11+01:00",
+     "2026-12-11+01:00"
+    ],
+    "notice-type": "cn-standard",
+    "publication-number": "797986-2026",
+    "buyer-country": [
+     "AUT"
+    ],
+    "description-lot": {
+     "deu": [
+      "Laboratory equipment for the operation of a laboratory",
+      "Digital PCR (Polymerase Chain Reaction)"
+     ]
+    },
+    "classification-cpv": [
+     "38000000",
+     "38412000",
+     "38510000",
+     "42122450",
+     "33152000",
+     "33191110",
+     "42300000",
+     "33696000",
+     "33696500",
+     "33793000",
+     "39224330",
+     "39221160",
+     "18424000",
+     "38950000",
+     "38000000",
+     "38950000",
+     "38412000",
+     "38510000",
+     "42122450",
+     "33152000",
+     "33191110",
+     "42300000",
+     "33696000",
+     "33696500",
+     "33793000",
+     "39224330",
+     "39221160",
+     "18424000"
+    ],
+    "contract-nature": [
+     "supplies",
+     "supplies",
+     "supplies"
+    ],
+    "buyer-name": {
+     "deu": [
+      "Austrian Development Agency"
+     ]
+    },
+    "publication-date": "2026-11-17+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/797986-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/797986-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/797986-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/797986-2026/pdf"
+     },
+     "pdfs": {
+      "DEU": "https://ted.europa.eu/de/notice/797986-2026/pdfs"
+     },
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/797986-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/797986-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/797986-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/797986-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/797986-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/797986-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Ausztria – Laboratóriumi, optikai és precíziós felszerelések (kivéve szemüvegek) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "lav": "Austrija – Laboratorijas, optiskās un precīzijas ierīces (izņemot brilles) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "swe": "Österrike – Laboratorieutrustning, optisk utrustning och precisionsutrustning (exkl. glas) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "gle": "An Ostair – Laboratory, optical and precision equipments (excl. glasses) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "ell": "Αυστρία – Εξοπλισμός εργαστηριακός, οπτικός και ακριβείας (εκτός από γυαλιά) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "spa": "Austria – Equipo de laboratorio, óptico y de precisión (excepto gafas) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "est": "Austria – Laboriseadmed, optika- ja täppisinstrumendid (v.a klaasid) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "nld": "Oostenrijk – Laboratoriuminstrumenten, optische en precisie-instrumenten (uitgezonderd brillen) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "fin": "Itävalta – Laboratoriolaitteet, optiset ja tarkkuuslaitteet (lukuun ottamatta silmälaseja) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "pol": "Austria – Sprzęt laboratoryjny, optyczny i precyzyjny (z wyjątkiem szklanego) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "hrv": "Austrija – Laboratorijska, optička i precizna oprema (osim naočala) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "ces": "Rakousko – Laboratorní, optické a přesné přístroje a zařízení (mimo skel) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "dan": "Østrig – Laboratorieudstyr, optisk udstyr og præcisionsudstyr (ikke briller) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "ron": "Austria – Echipamente de laborator, optice şi de precizie (cu excepţia ochelarilor) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "por": "Áustria – Equipamento laboratorial, óptico e de precisão (exc. óculos) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "slk": "Rakúsko – Laboratórne, optické a presné prístroje a vybavenie (s výnimkou skiel) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "fra": "Autriche – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "mlt": "L-Awstrija – Tagħmir tal-laboratorju, ottiku u ta' preċiżjoni (minbarra nuċċalijiet) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "deu": "Österreich – Laborgeräte, optische Geräte und Präzisionsgeräte (außer Gläser) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "lit": "Austrija – Laboratorinė, optinė ir precizinė įranga (išskyrus akinius) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "ita": "Austria – Attrezzature da laboratorio, ottiche e di precisione (escluso vetri) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "bul": "Aвcтpия – Лабораторно, оптично и прецизно оборудване (без стъклени изделия) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "slv": "Avstrija – Laboratorijska, optična in precizna oprema (razen očal) – Biological and Microbiological Laboratory Equipment & Digital PCR",
+     "eng": "Austria – Laboratory, optical and precision equipments (excl. glasses) – Biological and Microbiological Laboratory Equipment & Digital PCR"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "deu": "The aim of this procurement procedure is to award the contract to the technically responsive and lowest price tenderer for the supply, and, where applicable, installation and commissioning of laboratory equipment and materials (Lot 1) as well as a digital PCR (Lot 2) for the National Environmental Agency (NEA), Institute of Public Health (IPH) and Six Local Health Care Units (LHCUs) in Albania. * * * This project is funded by the European Union, represented by the European Commission. ADC-Project No 6532-00/2023"
+    }
+   },
+   {
+    "place-of-performance": [
+     "DE111",
+     "DEU",
+     "DE111",
+     "DEU"
+    ],
+    "title-proc": {
+     "deu": "Vakuumpumpensystem"
+    },
+    "deadline-receipt-tender-date-lot": [
+     "2026-12-14+01:00"
+    ],
+    "notice-type": "cn-standard",
+    "publication-number": "793122-2026",
+    "buyer-country": [
+     "DEU"
+    ],
+    "description-lot": {
+     "deu": [
+      "Für eine schnelle Transition zu einer umweltfreundlichen Luftfahrt ist der Einsatz von nachhaltigen Flugkraftstoffen (SAF) aktuell alternativlos. SAF können die Auswirkungen des Luftverkehrs auf das Klima und die Umwelt erheblich verringern, sowohl in Bezug auf CO2- und Nicht-CO2-Emissionen, als auch in Bezug auf die Luftqualität in Flughafennähe. Um dies zu erreichen müssen nachhaltige Kraftstoffe hinsichtlich Effizienz und Emissionen optimiert werden. Zugleich müssen diese ein strenges Zulassungsverfahren durchlaufen, um zu gewährleisten, dass der Kraftstoff alle erforderlichen Kriterien erfüllt und somit sicher in der bestehenden Infrastruktur und in Flugzeugen verwendet werden kann. Für die Tests unter relevanten Gasturbinenbedingungen soll im Rahmen des vom Land Baden-Württemberg geförderten Projekts „SAF Referee-Rig“ ein europäischer Referenzprüfstand für SAF- und Brennkammerexperimente am DLR aufgebaut werden. Der neue Prüfstand soll für Un-tersuchungen unter sicherheitskritischen Betriebszuständen von Fluggasturbinen optimiert sein. Dieser soll insbesondere Bedingungen bei Flugreisehöhe, d.h. geringer Druck (0.3 bar absolut) und niedrige Temperaturen (ca. – 40 °C) abbilden. Der neue Prüfstand soll in der Testzelle eines bestehenden Prüfstands aufgebaut werden und Tei-le der bestehenden Infrastruktur nutzen. Der bestehende Prüfstand HBK-S wird aktuell umfassend modernisiert, wodurch in der Testzelle Platz gewonnen wird. Für Peripheriesysteme ist in dem Gebäude oberhalb des Prüfstands Platz vorgesehen. Für die Vakuumerzeugung wird ein Pumpensystem benötigt. Dieses soll in der Lage sein, sowohl mit kalter Luft, als auch mit heißen Verbrennungsabgasen des Prüfstands umzugehen. Zudem soll ein breiter Lastbereich abgedeckt werden können. Die Aufstellung der Pumpe erfolgt in einem Raum ca. 12 m oberhalb des Prüfstandraumes. Verbindungsleitungen zwischen Pumpe und Prüf-stand sind nicht Teil des Umfangs. Zur Konditionierung des Abgases des Prüfstands wird eine Kondensatstation bestehend aus Wärmetauscher/Kühler mit Flüssigkeitsabscheider benötigt, um so-wohl Wasser, als auch möglichen unverbrannten Brennstoff aus dem Abgas zu entfernen. Dieser wird im Prüfstandsraum aufgestellt. Zur optimalen Platzausnutzung ist eine flexible Anordnung der Komponenten der Kondensatstation gewünscht. Die Aufstellung des Pumpensystems erfolgt im Rahmen einer Baumaßnahme, die während der Modernisierung des bestehenden Prüfstands durchgeführt wird. Deswegen gibt es für das Projekt Zeit- und Auslieferungsanforderungen. Weitergehende Informationen sind der beigefügten Leistungsbeschreibung (Vertragsunterlagen) zu entnehmen. Hinweis: Der Auftraggeber führt das Vergabeverfahren unter dem Vorbehalt der gesicherten und auskömmlichen Finanzierung durch. Der Auftraggeber behält sich vor, das Vergabeverfahren aufzuheben, falls die Zuwendung nicht oder nicht in ausreichendem Maße erfolgt."
+     ]
+    },
+    "classification-cpv": [
+     "42122450",
+     "42122450"
+    ],
+    "contract-nature": [
+     "supplies",
+     "supplies"
+    ],
+    "buyer-name": {
+     "deu": [
+      "Deutsches Zentrum für Luft- und Raumfahrt e.V. (DLR)"
+     ]
+    },
+    "publication-date": "2026-11-16+01:00",
+    "links": {
+     "xml": {
+      "MUL": "https://ted.europa.eu/en/notice/793122-2026/xml"
+     },
+     "pdf": {
+      "DEU": "https://ted.europa.eu/de/notice/793122-2026/pdf",
+      "ENG": "https://ted.europa.eu/en/notice/793122-2026/pdf",
+      "NLD": "https://ted.europa.eu/nl/notice/793122-2026/pdf"
+     },
+     "pdfs": {
+      "DEU": "https://ted.europa.eu/de/notice/793122-2026/pdfs"
+     },
+     "html": {
+      "DEU": "https://ted.europa.eu/de/notice/-/detail/793122-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/793122-2026",
+      "NLD": "https://ted.europa.eu/nl/notice/-/detail/793122-2026"
+     },
+     "htmlDirect": {
+      "DEU": "https://ted.europa.eu/de/notice/793122-2026/html",
+      "ENG": "https://ted.europa.eu/en/notice/793122-2026/html",
+      "NLD": "https://ted.europa.eu/nl/notice/793122-2026/html"
+     }
+    },
+    "notice-title": {
+     "hun": "Németország – Vákuumszivattyú – Vakuumpumpensystem",
+     "lav": "Vācija – Vakuumsūkņi – Vakuumpumpensystem",
+     "swe": "Tyskland – Vakuumpumpar – Vakuumpumpensystem",
+     "gle": "An Ghearmáin – Vacuum pumps – Vakuumpumpensystem",
+     "ell": "Γερμανία – Αντλίες κενού – Vakuumpumpensystem",
+     "spa": "Alemania – Bombas de vacío – Vakuumpumpensystem",
+     "est": "Saksamaa – Vaakumpumbad – Vakuumpumpensystem",
+     "nld": "Duitsland – Vacuümpompen – Vakuumpumpensystem",
+     "fin": "Saksa – Tyhjiöpumput – Vakuumpumpensystem",
+     "pol": "Niemcy – Pompy próżniowe – Vakuumpumpensystem",
+     "hrv": "Njemačka – Vakuumske crpke – Vakuumpumpensystem",
+     "ces": "Německo – Vakuová čerpadla – Vakuumpumpensystem",
+     "dan": "Tyskland – Vakuumpumper – Vakuumpumpensystem",
+     "ron": "Germania – Pompe de vid – Vakuumpumpensystem",
+     "por": "Alemanha – Bombas de vácuo – Vakuumpumpensystem",
+     "slk": "Nemecko – Vákuové čerpadlá – Vakuumpumpensystem",
+     "fra": "Allemagne – Pompes à vide – Vakuumpumpensystem",
+     "mlt": "Il-Ġermanja – Pompi tal-vakwu – Vakuumpumpensystem",
+     "deu": "Deutschland – Vakuumpumpen – Vakuumpumpensystem",
+     "lit": "Vokietija – Vakuuminiai siurbliai – Vakuumpumpensystem",
+     "ita": "Germania – Pompe a vuoto – Vakuumpumpensystem",
+     "bul": "Гepмaния – Вакуумни помпи – Vakuumpumpensystem",
+     "slv": "Nemčija – Vakuumske črpalke – Vakuumpumpensystem",
+     "eng": "Germany – Vacuum pumps – Vakuumpumpensystem"
+    },
+    "form-type": "competition",
+    "description-proc": {
+     "deu": "Für eine schnelle Transition zu einer umweltfreundlichen Luftfahrt ist der Einsatz von nachhaltigen Flugkraftstoffen (SAF) aktuell alternativlos. SAF können die Auswirkungen des Luftverkehrs auf das Klima und die Umwelt erheblich verringern, sowohl in Bezug auf CO2- und Nicht-CO2-Emissionen, als auch in Bezug auf die Luftqualität in Flughafennähe. Um dies zu erreichen müssen nachhaltige Kraftstoffe hinsichtlich Effizienz und Emissionen optimiert werden. Zugleich müssen diese ein strenges Zulassungsverfahren durchlaufen, um zu gewährleisten, dass der Kraftstoff alle erforderlichen Kriterien erfüllt und somit sicher in der bestehenden Infrastruktur und in Flugzeugen verwendet werden kann. Für die Tests unter relevanten Gasturbinenbedingungen soll im Rahmen des vom Land Baden-Württemberg geförderten Projekts „SAF Referee-Rig“ ein europäischer Referenzprüfstand für SAF- und Brennkammerexperimente am DLR aufgebaut werden. Der neue Prüfstand soll für Untersuchungen unter sicherheitskritischen Betriebszuständen von Fluggasturbinen optimiert sein. Dieser soll insbesondere Bedingungen bei Flugreisehöhe, d.h. geringer Druck (0.3 bar absolut) und niedrige Temperaturen (ca. – 40 °C) abbilden. Der neue Prüfstand soll in der Testzelle eines bestehenden Prüfstands aufgebaut werden und Teile der bestehenden Infrastruktur nutzen. Der bestehende Prüfstand HBK-S wird aktuell umfassend modernisiert, wodurch in der Testzelle Platz gewonnen wird. Für Peripheriesysteme ist in dem Gebäude oberhalb des Prüfstands Platz vorgesehen. Für die Vakuumerzeugung wird ein Pumpensystem benötigt. Dieses soll in der Lage sein, sowohl mit kalter Luft, als auch mit heißen Verbrennungsabgasen des Prüfstands umzugehen. Zudem soll ein breiter Lastbereich abgedeckt werden können. Die Aufstellung der Pumpe erfolgt in einem Raum ca. 12 m oberhalb des Prüfstandraumes. Verbindungsleitungen zwischen Pumpe und Prüfstand sind nicht Teil des Umfangs. Zur Konditionierung des Abgases des Prüfstands wird eine Kondensatstation bestehend aus Wärmetauscher/Kühler mit Flüssigkeitsabscheider benötigt, um sowohl Wasser, als auch möglichen unverbrannten Brennstoff aus dem Abgas zu entfernen. Dieser wird im Prüfstandsraum aufgestellt. Zur optimalen Platzausnutzung ist eine flexible Anordnung der Komponenten der Kondensatstation gewünscht. Die Aufstellung des Pumpensystems erfolgt im Rahmen einer Baumaßnahme, die während der Modernisierung des bestehenden Prüfstands durchgeführt wird. Deswegen gibt es für das Projekt Zeit- und Auslieferungsanforderungen. Weitergehende Informationen sind der beigefügten Leistungsbeschreibung (Vertragsunterlagen) zu entnehmen. Hinweis: Der Auftraggeber führt das Vergabeverfahren unter dem Vorbehalt der gesicherten und auskömmlichen Finanzierung durch. Der Auftraggeber behält sich vor, das Vergabeverfahren aufzuheben, falls die Zuwendung nicht oder nicht in ausreichendem Maße erfolgt."
+    }
+   }
+  ],
+  "totalNoticeCount": 68,
+  "iterationNextToken": null,
+  "timedOut": false,
+  "_note": "Trimmed example (<=5 notices; links limited to ENG/DEU/NLD/MUL; fetched 2026-11-21). Real responses list all 24 languages."
+ }
+}
