@@ -28,6 +28,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      # test:e2e also runs `pretest:e2e` (migrate + demo:reset); this step makes the seeding visible in the log.
+      - run: npm run db:seed
       - run: npm run test:e2e
       - if: failure()
         uses: actions/upload-artifact@v4
