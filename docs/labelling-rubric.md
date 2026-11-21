@@ -47,13 +47,13 @@ capability list only:
 The suggestion never reads the LLM analysis (a unit test checks this). It is not sent to the browser before your
 first label, and no button is preselected or styled by it. Your first label is stored for good (`firstLabel`).
 After the hint appears you may change your label: `reviewStatus` is then **CHANGED** (different from your own first
-label) or **CONFIRMED** (same as your first label). Only CONFIRMED and CHANGED labels count in the metrics.
+label) or **CONFIRMED** (same as your first label). Scoring uses your first blind choice. Later changes are counted separately.
 
 Because the suggestion uses the same catalog words as the keyword search, agreeing with it blindly would make keyword
 search look better than it is. That is why your first label is blind and kept.
 
 A label belongs to the notice text it was given on (`labeledContentHash`). If a new TED import changes the text,
-the page shows **"Text changed: please check again"** and the label does not count until you choose again.
+the page identifies the changed notice and scoring requires the archived text or a new dataset version.
 
 ## How to label
 

@@ -6,7 +6,7 @@ import path from "node:path";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "@/generated/prisma/client";
 import type { DatasetDefinition } from "@/lib/evaluation/build";
-import { datasetFile } from "@/lib/evaluation/definition";
+import { datasetFile, recordsFile, toArchivedRecord, type ArchivedRecord } from "@/lib/evaluation/definition";
 
 /** A fresh, migrated SQLite database in a temp folder (never prisma/dev.db). TEST DATA ONLY. */
 export function createEvalTestDb(prefix: string) {
@@ -42,6 +42,7 @@ export function fakeNotice(split: "DEV" | "TEST", i: number) {
  */
 export async function seedDataset(db: PrismaClient, dir: string, version = "v1", perSplit = 12) {
   const items: DatasetDefinition["items"] = [];
+  const records: ArchivedRecord[] = [];
   const ids: Record<string, string> = {};
   for (const split of ["DEV", "TEST"] as const) {
     for (let i = 0; i < perSplit; i++) {
@@ -54,19 +55,21 @@ export async function seedDataset(db: PrismaClient, dir: string, version = "v1",
           analysisText: n.text, contentHash: hash(n.text), cpvCodes: "[]",
         },
       });
+      records.push(toArchivedRecord(tender));
       ids[n.sourceId] = tender.id;
       const label = n.relevant ? "WORTH_REVIEWING" : "NOT_RELEVANT";
       await db.evalLabel.create({
         data: {
           tenderId: tender.id, split, datasetVersion: version, suggestedLabel: label, rationale: "Fake hint.", evidence: "[]",
-          label, firstLabel: label, reviewStatus: "CONFIRMED", labeler: "Unit test (fake)", labeledAt: new Date(),
+          label, firstLabelProvenance: "BLIND", firstContentHash: tender.contentHash, firstLabel: label, reviewStatus: "CONFIRMED", labeler: "Unit test (fake)", labeledAt: new Date(),
           labeledContentHash: hash(n.text),
         },
       });
-      items.push({ publicationNumber: n.sourceId, title: n.title, split, stratum: "AMBIGUOUS", reason: "Fake" });
+      items.push({ contentHash: tender.contentHash, publicationNumber: n.sourceId, title: n.title, split, stratum: "AMBIGUOUS", reason: "Fake" });
     }
   }
   const def = { datasetVersion: version, items } as DatasetDefinition;
   writeFileSync(datasetFile(version, dir), JSON.stringify(def));
+  writeFileSync(recordsFile(version, dir), JSON.stringify({ datasetVersion: version, records }));
   return { ids, def };
 }

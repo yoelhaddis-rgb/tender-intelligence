@@ -9,7 +9,7 @@ import { latestRealVersion, nextDatasetVersion } from "@/lib/evaluation/run-type
 import { testSeedAllowed } from "@/lib/evaluation/test-guard";
 
 const def = (items: [string, "DEV" | "TEST"][]) =>
-  ({ datasetVersion: "v1", items: items.map(([p, split]) => ({ publicationNumber: p, split, title: p, stratum: "AMBIGUOUS", reason: "" })) }) as Pick<
+  ({ datasetVersion: "v1", items: items.map(([p, split]) => ({ publicationNumber: p, contentHash: sha256("Text"), split, title: p, stratum: "AMBIGUOUS", reason: "" })) }) as Pick<
     DatasetDefinition,
     "datasetVersion" | "items"
   >;

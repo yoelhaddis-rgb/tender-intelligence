@@ -28,7 +28,7 @@ function highlight(text: string, terms: string[]): { text: string; hit: boolean 
 
 /** Labelled, confirmed and given on the current notice text. */
 function isDone(item: LabelItem): boolean {
-  return item.label !== null && !item.textChanged && (item.reviewStatus === "CONFIRMED" || item.reviewStatus === "CHANGED");
+  return item.suggestion !== null && item.label !== null && !item.textChanged && (item.reviewStatus === "CONFIRMED" || item.reviewStatus === "CHANGED");
 }
 
 export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) {
@@ -53,7 +53,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
 
   const done = items.filter(isDone).length;
   const total = items.length;
-  const scorable = items.filter((i) => isDone(i) && i.label !== "UNSURE").length;
+  const scorable = items.filter((i) => isDone(i) && i.firstLabel !== null && i.firstLabel !== "UNSURE").length;
 
   useEffect(() => {
     try {
@@ -83,7 +83,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
   }, [order.length]);
 
   const save = useCallback((label: Choice) => {
-    if (!current || pending) return;
+    if (!current || pending || current.readOnlyReason) return;
     const name = labeler.trim();
     try {
       window.localStorage.setItem(NAME_KEY, name);
@@ -92,7 +92,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
     }
     startTransition(async () => {
       const first = current.firstLabel === null;
-      const result = await saveEvalLabel({ tenderId: current.tenderId, datasetVersion: current.datasetVersion, label, labeler: name, note });
+      const result = await saveEvalLabel({ revision: current.revision, contentHash: current.contentHash, tenderId: current.tenderId, datasetVersion: current.datasetVersion, label, labeler: name, note });
       if (!result.ok) {
         setMessage({ tone: "error", text: result.message });
         return;
@@ -192,10 +192,9 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
           </dl>
         </header>
 
-        {current.textChanged && (
+        {current.readOnlyReason && (
           <p className="rounded-[6px] border border-orange bg-[#fbe3d6] px-3 py-2 text-sm font-semibold text-orange" data-testid="text-changed">
-            Text changed: please check again. The notice text is not the text you labelled, so your earlier label ({LABEL_WORDS[current.label!]}) does
-            not count until you choose again.
+            {current.readOnlyReason}
           </p>
         )}
 
@@ -236,7 +235,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
           </section>
         ) : (
           <p className="rounded-[6px] border border-dashed border-ink-3 bg-paper p-3 text-sm text-ink-2" data-testid="hint-hidden">
-            Decide first; the word-based hint appears after you choose.
+            {current.readOnlyReason ? "The hint is hidden for this notice." : "Decide first; the word-based hint appears after you choose."}
           </p>
         )}
 
@@ -251,7 +250,7 @@ export function LabelWorkbench({ initialItems }: { initialItems: LabelItem[] }) 
               // No button shows the suggestion: it must not steer the choice.
               const saved = isDone(current) && current.label === c.value;
               return (
-                <button key={c.value} type="button" disabled={pending} onClick={() => save(c.value)} aria-pressed={saved}
+                <button key={c.value} type="button" disabled={pending || !!current.readOnlyReason} onClick={() => save(c.value)} aria-pressed={saved}
                   className={`grid min-h-20 gap-0.5 rounded-[6px] border-2 px-4 py-3 text-left disabled:opacity-60 ${saved ? c.active : `bg-surface ${c.tone}`}`}>
                   <span className="flex items-center justify-between gap-2 text-base font-semibold">
                     {c.label}

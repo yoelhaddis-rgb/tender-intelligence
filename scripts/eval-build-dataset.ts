@@ -10,16 +10,16 @@
  * Refuses an incomplete build: nothing is written when a notice of the definition is missing.
  */
 import "dotenv/config";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { CATALOG } from "../src/lib/catalog";
 import { buildSuggestions, suggestionFields, type DatasetDefinition } from "../src/lib/evaluation/build";
 import { DATASET_SEED, DEFAULT_QUOTAS, selectDataset, STRATA } from "../src/lib/evaluation/dataset";
 import {
-  checkArchive, DATASET_DIR, datasetFile, definitionVersions, loadDefinition, recordsFile, TENDER_ARCHIVE_SELECT,
+  checkArchive, DATASET_DIR, datasetFile, definitionVersions, loadDefinition, readArchive, recordsFile, TENDER_ARCHIVE_SELECT,
   tenderDataFromArchive, toArchivedRecord, validateMembership, type RecordArchive,
 } from "../src/lib/evaluation/definition";
 import { latestRealVersion, nextDatasetVersion } from "../src/lib/evaluation/run-types";
@@ -42,6 +42,7 @@ async function writeArchive(db: PrismaClient, def: DatasetDefinition): Promise<R
   const byPub = new Map(tenders.map((t) => [t.sourceId, t]));
   const missing = def.items.filter((i) => !byPub.has(i.publicationNumber)).map((i) => i.publicationNumber);
   if (missing.length) throw new Refused(`Cannot archive ${def.datasetVersion}: ${missing.length} notice(s) are not in this database: ${missing.join(", ")}.`);
+  if (existsSync(recordsFile(def.datasetVersion, DIR))) throw new Refused("This version already has an archive. Create a new version.");
   const archive: RecordArchive = {
     datasetVersion: def.datasetVersion,
     archivedAt: new Date().toISOString(),
@@ -52,35 +53,31 @@ async function writeArchive(db: PrismaClient, def: DatasetDefinition): Promise<R
   };
   const problems = checkArchive(def, archive);
   if (problems.length) throw new Refused(`The archive would be incomplete: ${problems.join(" ")}`);
-  writeFileSync(recordsFile(def.datasetVersion, DIR), `${JSON.stringify(archive, null, 1)}\n`);
+  writeFileSync(recordsFile(def.datasetVersion, DIR), `${JSON.stringify(archive, null, 1)}\n`, { flag: "wx" });
   console.log(`Saved ${rel(recordsFile(def.datasetVersion, DIR))} (${archive.records.length} records).`);
   return archive;
 }
 
-async function restoreFromArchive(db: PrismaClient, def: DatasetDefinition) {
-  const file = recordsFile(def.datasetVersion, DIR);
-  if (!existsSync(file)) throw new Refused(`No archive ${rel(file)}.`);
-  const archive = JSON.parse(readFileSync(file, "utf8")) as RecordArchive;
-  const problems = checkArchive(def, archive);
-  if (problems.length) throw new Refused(`The archive ${rel(file)} is not complete: ${problems.join(" ")}`);
+async function restoreFromArchive(db: Prisma.TransactionClient, def: DatasetDefinition) {
+  const archive = readArchive(def, DIR);
   const existing = await db.tender.findMany({
     where: { source: "TED", sourceId: { in: archive.records.map((r) => r.publicationNumber) } },
     select: { sourceId: true, contentHash: true },
   });
   const known = new Map(existing.map((e) => [e.sourceId, e.contentHash]));
-  let created = 0, differs = 0;
+  for (const r of archive.records) {
+    if (known.has(r.publicationNumber) && known.get(r.publicationNumber) !== r.contentHash) {
+      throw new Refused(`Content drift for ${r.publicationNumber}. Restore into a clean database or create a new version.`);
+    }
+  }
+  let created = 0;
   for (const r of archive.records) {
     if (!known.has(r.publicationNumber)) {
       await db.tender.create({ data: tenderDataFromArchive(r) });
       created++;
-    } else if (known.get(r.publicationNumber) !== r.contentHash) {
-      differs++;
     }
   }
   console.log(`Archive: ${created} notice(s) restored, ${archive.records.length - created} already in the database.`);
-  if (differs) {
-    console.warn(`${differs} notice(s) in the database have another text than the archive (a newer import). They are kept; labels and analyses are bound to the text they were made on.`);
-  }
 }
 
 async function rebuild(db: PrismaClient, force: boolean): Promise<DatasetDefinition> {
@@ -93,7 +90,7 @@ async function rebuild(db: PrismaClient, force: boolean): Promise<DatasetDefinit
   const version = nextDatasetVersion(known);
   const pool = await db.tender.findMany({
     where: { source: "TED", dataCategory: "REAL_PUBLIC" },
-    select: { sourceId: true, title: true, analysisText: true, cpvCodes: true },
+    select: { sourceId: true, contentHash: true, title: true, analysisText: true, cpvCodes: true },
   });
   const seed = `wilo-tender-intelligence/eval/${version}`;
   const { items, poolCounts, shortfall } = selectDataset(
@@ -104,6 +101,7 @@ async function rebuild(db: PrismaClient, force: boolean): Promise<DatasetDefinit
   if (Object.keys(shortfall).length) {
     throw new Refused(`Not enough notices in some strata (${JSON.stringify(shortfall)}). Import more with npm run import:ted. Nothing was written.`);
   }
+  const hashes = new Map(pool.map(t => [t.sourceId, t.contentHash]));
   const def: DatasetDefinition = {
     datasetVersion: version,
     createdAt: new Date().toISOString(),
@@ -121,7 +119,7 @@ async function rebuild(db: PrismaClient, force: boolean): Promise<DatasetDefinit
       strata: poolCounts,
     },
     quotas: DEFAULT_QUOTAS,
-    items,
+    items: items.map(item => ({ ...item, contentHash: hashes.get(item.publicationNumber)! })),
     syntheticSanityCheck: {
       note: "The SYNTHETIC fixtures are a sanity check only. They are never part of the dataset or the metrics.",
       sourceIds: syntheticTenders.map((t) => t.sourceId),
@@ -131,7 +129,7 @@ async function rebuild(db: PrismaClient, force: boolean): Promise<DatasetDefinit
   mkdirSync(DIR, { recursive: true });
   // Archive first: it refuses when a record is missing, so no half-written version is left behind.
   await writeArchive(db, def);
-  writeFileSync(datasetFile(version, DIR), `${JSON.stringify(def, null, 2)}\n`);
+  writeFileSync(datasetFile(version, DIR), `${JSON.stringify(def, null, 2)}\n`, { flag: "wx" });
   console.log(`Saved ${rel(datasetFile(version, DIR))} (new version ${version}). Pool: ${pool.length} notices, strata in pool:`, poolCounts);
   return def;
 }
@@ -140,7 +138,7 @@ async function apply(db: PrismaClient, def: DatasetDefinition) {
   const version = def.datasetVersion;
   const tenders = await db.tender.findMany({
     where: { source: "TED", dataCategory: "REAL_PUBLIC", sourceId: { in: def.items.map((i) => i.publicationNumber) } },
-    select: { id: true, sourceId: true },
+    select: { id: true, sourceId: true, contentHash: true },
   });
   const idByPub = new Map(tenders.map((t) => [t.sourceId, t.id]));
   const missing = def.items.filter((i) => !idByPub.has(i.publicationNumber)).map((i) => i.publicationNumber);
@@ -149,6 +147,10 @@ async function apply(db: PrismaClient, def: DatasetDefinition) {
       `${missing.length} notice(s) of ${version} are not in this database: ${missing.join(", ")}. ` +
         "Nothing was written. Restore them with --from-archive (or import them with npm run import:ted).",
     );
+  }
+  const hashes = new Map(tenders.map(t => [t.sourceId, t.contentHash]));
+  for (const item of def.items) {
+    if (item.contentHash !== hashes.get(item.publicationNumber)) throw new Refused(`Content drift for ${item.publicationNumber}.`);
   }
   const suggestions = await buildSuggestions(db, tenders.map((t) => t.id), CATALOG);
 
@@ -213,7 +215,7 @@ async function main() {
       if (!loaded) throw new Refused(`No dataset definition${version ? ` for ${version}` : ""} in ${DIR}. Use --rebuild to select one.`);
       def = loaded;
       console.log(`Using the saved dataset definition ${rel(datasetFile(def.datasetVersion, DIR))} (${def.items.length} notices).`);
-      if (values["from-archive"]) await restoreFromArchive(db, def);
+      if (values["from-archive"]) await db.$transaction(tx => restoreFromArchive(tx, def));
       if (values["write-archive"]) await writeArchive(db, def);
     }
     await apply(db, def);

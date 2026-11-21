@@ -8,6 +8,8 @@ export const LABELER_MAX = 60;
 
 /** Input rules for saving one human evaluation label. */
 export const labelInputSchema = z.object({
+  contentHash: z.string().regex(/^[0-9a-f]{64}$/),
+  revision: z.number().int().nonnegative(),
   tenderId: z.string().trim().min(1, { error: "The notice is missing." }).max(100),
   datasetVersion: z.string().trim().min(1, { error: "The dataset version is missing." }).max(40),
   label: z.enum(HUMAN_LABELS, { error: "Choose Worth reviewing, Not relevant or Unsure." }),
@@ -33,6 +35,11 @@ export function reviewStatusFor(label: string, firstLabel: string | null): "CONF
   return firstLabel === null || label === firstLabel ? "CONFIRMED" : "CHANGED";
 }
 
+/** Only the original blind decision on this exact text can contribute to a run. */
+export function scoringLabel(row: { firstLabel: string | null; firstLabelProvenance: string | null; firstContentHash: string | null }, hash: string) {
+  return row.firstLabelProvenance === "BLIND" && row.firstContentHash === hash ? row.firstLabel : null;
+}
+
 /** A saved label whose notice text changed afterwards (or that has no text hash) must be checked again. */
 export function isTextChanged(row: { label: string | null; labeledContentHash: string | null }, contentHash: string): boolean {
   return row.label !== null && row.labeledContentHash !== contentHash;
@@ -56,7 +63,8 @@ export type RevealedSuggestion = {
 export type SavedLabel = {
   tenderId: string;
   label: string;
-  firstLabel: string;
+  firstLabel: string | null;
+  revision: number;
   labeler: string;
   note: string;
   reviewStatus: string;

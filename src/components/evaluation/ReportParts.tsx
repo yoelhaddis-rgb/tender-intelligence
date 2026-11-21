@@ -26,6 +26,7 @@ export function ProgressBlock({ progress }: { progress: Progress }) {
         {" "}· TEST {progress.perSplit.TEST.scorable} of {progress.perSplit.TEST.total} · DEV {progress.perSplit.DEV.scorable} of {progress.perSplit.DEV.total}
         {progress.textChanged > 0 ? <> · <strong className="text-orange">{progress.textChanged} text changed, please check again</strong></> : null}
       </p>
+      <p className="text-sm">Labels changed after seeing the hint: {progress.edited.TEST + progress.edited.DEV} ({progress.edited.TEST} TEST, {progress.edited.DEV} DEV). Scores use the first blind choice.</p>
       <div className="h-2 overflow-hidden rounded-full bg-grey-bg" role="progressbar" aria-label="Labelled notices" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.labelled}>
         <div className="h-full bg-teal" style={{ width: `${pctDone}%` }} />
       </div>

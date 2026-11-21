@@ -22,8 +22,7 @@ labelling rubric (<code>docs/labelling-rubric.md</code>):
         <p className="rounded-[6px] border border-mint-line bg-mint px-3 py-2 text-sm">
           The AI result and the keyword result are hidden on this page, so they cannot influence you.{" "}
           <strong>Decide first; the word-based hint appears after you choose.</strong> Your first choice is saved and kept. After that you see a hint
-          built only from words on the capability list, and you may change your label. Nothing is saved until you click a button. Only your saved
-          labels are used for the results.
+          built only from words on the capability list, and you may change your label. Nothing is saved until you click a button. Scores use your first blind choice. Later changes are counted separately.
         </p>
         {testData && (
           <p className="rounded-[6px] border border-amber-text bg-amber-bg px-3 py-2 text-sm font-semibold text-amber-text">

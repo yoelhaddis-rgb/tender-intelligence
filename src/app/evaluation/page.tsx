@@ -117,10 +117,10 @@ export default async function EvaluationPage() {
           <section aria-labelledby="headline-h">
             <h2 id="headline-h">Results on the TEST split</h2>
             <p className="text-sm text-ink-2" data-testid="snapshot-info">
-              Snapshot {snapshot.id.slice(-8)} from {formatDateTime(snapshot.startedAt)} (dataset {snapshot.config.datasetVersion}, {snapshot.countedLabels} labels
-              frozen and used). All methods below use exactly these labels. Labels saved after this run are not in these numbers until the next
+              Snapshot {snapshot.id.slice(-8)} from {formatDateTime(snapshot.startedAt)} (dataset {snapshot.config.datasetVersion}, {snapshot.countedLabels.TEST} eligible TEST labels and {snapshot.countedLabels.DEV} eligible DEV labels in the scored splits). Labels saved after this run are not in these numbers until the next
               <code> npm run eval:run</code>. Unsure, and labels whose notice text changed, are left out.
             </p>
+            <p>At the time of this run, notices with later label changes: {snapshot.edited.TEST + snapshot.edited.DEV} ({snapshot.edited.TEST} TEST, {snapshot.edited.DEV} DEV; {snapshot.edits} changes). Scoring uses the first blind choice.</p>
             <div className="report-grid">{primary.map((r) => <HeadlineCard key={r.id} run={r} />)}</div>
           </section>
 
@@ -146,7 +146,7 @@ export default async function EvaluationPage() {
               Every notice that at least one method got wrong, with the label, note and predictions saved in the snapshot. Missed relevant notices
               come first. Methods with missing predictions are not in this table.
             </p>
-            {data.errors.length === 0 ? <p>No errors on the labelled TEST notices.</p> : (
+            {data.errors.length === 0 ? <p>{ran.length > 0 ? "No errors on the labelled TEST notices." : "No comparable results yet."}</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" data-testid="error-table">
                   <thead><tr><th>Notice</th><th>Your label</th><th>Predictions</th><th>Labeler note</th><th>AI explanation</th></tr></thead>

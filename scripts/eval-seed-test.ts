@@ -82,7 +82,7 @@ async function main() {
           });
           const s = suggestLabel({ title, text: analysisText }, CATALOG);
           await db.evalLabel.create({ data: { tenderId: tender.id, split, datasetVersion: TEST_DATASET, ...suggestionFields(s) } });
-          items.push({ publicationNumber: sourceId, title, split, stratum: "AMBIGUOUS", reason: "Fake e2e test notice" });
+          items.push({ contentHash: tender.contentHash, publicationNumber: sourceId, title, split, stratum: "AMBIGUOUS", reason: "Fake e2e test notice" });
         }
       }
       const def: DatasetDefinition = {
@@ -105,7 +105,7 @@ async function main() {
         await db.evalLabel.update({
           where: { id: r.id },
           data: {
-            label, firstLabel: label, firstLabeledAt: now, labeledAt: now, reviewStatus: "CONFIRMED",
+            label, firstLabelProvenance: "BLIND", firstContentHash: r.tender.contentHash, firstLabel: label, firstLabeledAt: now, labeledAt: now, reviewStatus: "CONFIRMED",
             labeledContentHash: r.tender.contentHash, labeler: "E2E test (fake)", note: "Fake test label.",
           },
         });

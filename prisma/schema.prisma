@@ -145,6 +145,10 @@ model EvalLabel {
   /// The person's first, BLIND label (given before the assistant suggestion was shown). Never overwritten.
   firstLabel     String?
   firstLabeledAt DateTime?
+  firstContentHash String?
+  firstLabelProvenance String?
+  revision Int @default(0)
+  labelChanges Int @default(0)
   /// Tender.contentHash of the text the label was given on. A label only counts while this equals the current contentHash.
   labeledContentHash String?
   /// Optional note written by the human labeler (kept apart from the assistant rationale above).

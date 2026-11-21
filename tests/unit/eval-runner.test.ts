@@ -1,3 +1,5 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { recordsFile, type RecordArchive } from "@/lib/evaluation/definition";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
@@ -131,6 +133,16 @@ describe("finding 2: one snapshot per eval:run", () => {
     expect(errors.every((e) => e.label !== "UNSURE" && e.note !== "changed later")).toBe(true);
   });
 
+  it("uses blind choices for TEST metrics and DEV tuning and freezes later edits separately", async () => {
+    await db.evalLabel.updateMany({ data: { label: "UNSURE", labelChanges: 1, reviewStatus: "CHANGED" } });
+    const { runs, snapshotId } = await run({ splits: ["TEST"] });
+    expect(runs.find(r => r.config.family === "SEMANTIC")!.config.devTuning?.n).toBe(12);
+    expect(runs.find(r => r.config.family === "KEYWORD")!.metrics).toMatchObject({ n: 12, relevantTotal: 6 });
+    const labels: SnapshotLabel[] = JSON.parse((await db.evalSnapshot.findUniqueOrThrow({ where: { id: snapshotId } })).labels);
+    expect(labels.filter(l => l.counted)).toHaveLength(12);
+    expect(labels.every(l => l.counted === (l.split === "TEST") && l.label === l.firstLabel && l.latestLabel === "UNSURE" && l.labelChanges === 1)).toBe(true);
+  });
+
   it("marks the snapshot FAILED when a run crashes, so the page never shows it", async () => {
     // A broken catalog makes the keyword method throw half-way through the snapshot.
     await expect(run({ families: ["KEYWORD"], catalog: [null as unknown as Capability] })).rejects.toThrow();
@@ -143,20 +155,15 @@ describe("finding 3: labels are bound to the text they were given on", () => {
   it("does not count a label whose notice text changed afterwards", async () => {
     const changed = fakeNotice("TEST", 0);
     await db.tender.update({ where: { id: ids[changed.sourceId] }, data: { analysisText: "New text", contentHash: hash("New text") } });
-    const { runs, snapshotId } = await run({ splits: ["TEST"], families: ["KEYWORD"] });
-    const m = runs[0].metrics as RunMetrics;
-    expect(m.n).toBe(11);
-    expect(m.excludedTextChanged).toBe(1);
-    const labels = JSON.parse((await db.evalSnapshot.findUniqueOrThrow({ where: { id: snapshotId } })).labels) as SnapshotLabel[];
-    const frozen = labels.find((l) => l.publicationNumber === changed.sourceId)!;
-    expect(frozen).toMatchObject({ reviewStatus: "TEXT_CHANGED", counted: false });
+    await expect(run()).rejects.toThrow(/Content drift/);
+    expect(await db.evalSnapshot.count()).toBe(0);
   });
 
-  it("refuses when too few labels remain after text changes", async () => {
+  it("excludes blind decisions bound to another revision, even when the latest label matches the current text", async () => {
     for (let i = 0; i < 3; i++) {
-      await db.tender.update({ where: { id: ids[fakeNotice("TEST", i).sourceId] }, data: { contentHash: hash(`changed ${i}`) } });
+      await db.evalLabel.updateMany({ where: { tenderId: ids[fakeNotice("TEST", i).sourceId] }, data: { firstContentHash: hash(`older ${i}`) } });
     }
-    await expect(run({ splits: ["TEST"] })).rejects.toThrow(/Only 9 confirmed label\(s\) in the TEST split/);
+    await expect(run({ splits: ["TEST"] })).rejects.toThrow(/Only 9 confirmed/);
     expect(await db.evalSnapshot.count()).toBe(0);
   });
 });
@@ -182,6 +189,15 @@ describe("finding 5: dataset membership is checked before a run", () => {
     expect((runs[0].metrics as RunMetrics).n).toBe(12);
   });
 
+  it("refuses scoring when the archived text has drifted", async () => {
+    const file = recordsFile("v1", t.dir);
+    const archive: RecordArchive = JSON.parse(readFileSync(file, "utf8"));
+    archive.records[0].analysisText += " amended";
+    writeFileSync(file, JSON.stringify(archive));
+    await expect(run()).rejects.toThrow(/Invalid archive/);
+    expect(await db.evalSnapshot.count()).toBe(0);
+  });
+
   it("refuses when there is no definition file", async () => {
     await expect(run({ datasetDir: path.join(t.dir, "nowhere") })).rejects.toThrow(/No definition file for dataset v1/);
   });
@@ -192,7 +208,9 @@ describe("finding 6: test data is only used in test mode", () => {
     const tender = await db.tender.create({ data: { source: "E2E_TEST", sourceId: "E2E-1", title: "Fake", contentHash: "h", dataCategory: "SYNTHETIC" } });
     await db.evalLabel.create({ data: { tenderId: tender.id, split: "TEST", datasetVersion: "e2e-test" } });
     expect(await currentDatasetVersion(db, {})).toBe("v1");
-    expect(await currentDatasetVersion(db, { EVAL_TEST_MODE: "1" })).toBe("e2e-test");
+    expect(await currentDatasetVersion(db, { EVAL_TEST_MODE: "1" })).toBe("v1");
+    await expect(run({ datasetVersion: "e2e-test" })).rejects.toThrow(/test mode and e2e.db/);
+    expect(await currentDatasetVersion(db, { EVAL_TEST_MODE: "1", DATABASE_URL: "file:e2e.db" })).toBe("e2e-test");
   });
 
   it("picks the highest real version", async () => {

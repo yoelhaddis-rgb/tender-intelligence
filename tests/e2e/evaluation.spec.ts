@@ -5,8 +5,8 @@ import { expect, test } from "@playwright/test";
 // (dataset "e2e-test") and removes them again afterwards, so the other specs see the normal seed.
 const env = { ...process.env, DATABASE_URL: "file:./prisma/e2e.db", APP_MODE: "recorded", EVAL_TEST_MODE: "1" };
 const seed = (flag: string) => execFileSync("npx", ["tsx", "scripts/eval-seed-test.ts", flag], { env, stdio: "pipe" });
-const run = () =>
-  spawnSync("npx", ["tsx", "--conditions=react-server", "scripts/eval-run.ts", "--method", "all"], { env, encoding: "utf8" });
+const run = (method = "all", split = "all") =>
+  spawnSync("npx", ["tsx", "--conditions=react-server", "scripts/eval-run.ts", "--method", method, "--split", split], { env, encoding: "utf8" });
 
 test.describe.configure({ mode: "serial" });
 test.beforeAll(() => seed("--setup"));
@@ -81,5 +81,14 @@ test("a run is refused with too few labels, then shows results on fake confirmed
   await expect(cards.filter({ hasText: "AI assessment" })).toContainText("Not run:");
   await expect(page.getByRole("heading", { name: "Comparison" })).toBeVisible();
   await expect(page.getByTestId("error-table")).toContainText("E2E TEST");
-  await expect(page.getByTestId("snapshot-info")).toContainText("labels frozen and used");
+  await expect(page.getByTestId("snapshot-info")).toContainText("eligible TEST labels");
+});
+
+test("a TEST-only snapshot without a comparable method has no error verdict", async ({ page }) => {
+  const result = run("llm", "TEST");
+  expect(result.status, result.stderr).toBe(0);
+  await page.goto("/evaluation");
+  await expect(page.getByTestId("snapshot-info")).toContainText("0 eligible DEV labels");
+  await expect(page.getByText("No comparable results yet.")).toBeVisible();
+  await expect(page.getByText("No errors on the labelled TEST notices.")).toHaveCount(0);
 });

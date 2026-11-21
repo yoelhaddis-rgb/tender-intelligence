@@ -64,11 +64,13 @@ Every number on `/evaluation` states its `n`. Notices labelled *Unsure* are left
   not even send the suggestion to the browser before that (unit- and e2e-tested). The first label is stored for good in
   `EvalLabel.firstLabel` / `firstLabeledAt`. After the hint appears the person may change the label;
   `reviewStatus` is then **CHANGED** (differs from their own first label) or **CONFIRMED** (same as their first label).
-  **Only CONFIRMED and CHANGED labels are used.** Agreement with the hint can be measured later from `firstLabel` vs
-  `suggestedLabel`.
-- **Labels are bound to the text.** `EvalLabel.labeledContentHash` is the `Tender.contentHash` of the text the label
-  was given on. A label counts only while it equals the current `contentHash`. If a new TED import changes the text,
-  the label shows **"Text changed: please check again"** on the labelling page and is left out (`excludedTextChanged`).
+  TEST scores, DEV threshold tuning and the error table use the first blind choice on the archived text.
+  Each snapshot also records the latest choice and the number of later changes, including reversals.
+  The report breaks down edited notices by split. Unsure first choices and legacy labels with unverified
+  provenance are excluded. Earlier snapshots remain stored as historical results.
+- **Fixed content.** Each version pins the SHA-256 hash of every notice in its manifest. Its archive is
+  write-once. Restore into a clean database or build a new version if a TED import changes the text.
+  Saving checks the displayed text hash and label revision together. Reload a stale card before deciding.
 - The LLM and keyword predictions are hidden on the labelling page to avoid anchoring.
 - `EvalLabel` keeps the assistant fields (`suggestedLabel`, `rationale`, `evidence`, `suggestionVersion`) apart from
   the human fields (`label`, `firstLabel`, `labeler`, `note`, `labeledAt`, `labeledContentHash`).

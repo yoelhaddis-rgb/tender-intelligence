@@ -6,10 +6,11 @@ import {
   currentDatasetVersion, isTestDataset,
   type AnyRunMetrics, type ItemResult, type RunConfig, type SnapshotConfig, type SnapshotLabel,
 } from "./run-types";
-import { isTextChanged, type RevealedSuggestion } from "./schema";
+import { scoringLabel, isTextChanged, type RevealedSuggestion } from "./schema";
 import type { SuggestionEvidence } from "./suggest";
 
 export type Progress = {
+  edited: Record<"DEV" | "TEST", number>;
   total: number;
   labelled: number;
   scorable: number;
@@ -20,6 +21,9 @@ export type Progress = {
 };
 
 export type LabelItem = {
+  readOnlyReason: string | null;
+  contentHash: string;
+  revision: number;
   tenderId: string;
   datasetVersion: string;
   publicationNumber: string;
@@ -54,13 +58,16 @@ function parseJson<T>(text: string, fallback: T): T {
   }
 }
 
-type ProgressRow = { split: string; label: string | null; reviewStatus: string; textChanged: boolean };
+type ProgressRow = { labelChanges: number; split: string; label: string | null; reviewStatus: string; textChanged: boolean };
 
 function progressOf(rows: ProgressRow[]): Progress {
   const perSplit = { DEV: { total: 0, labelled: 0, scorable: 0 }, TEST: { total: 0, labelled: 0, scorable: 0 } };
+  const edited = { DEV: 0, TEST: 0 };
   let labelled = 0, scorable = 0, unsure = 0, textChanged = 0;
   for (const r of rows) {
-    const s = perSplit[r.split === "DEV" ? "DEV" : "TEST"];
+    const split = r.split === "DEV" ? "DEV" : "TEST";
+    if (r.labelChanges > 0) edited[split]++;
+    const s = perSplit[split];
     s.total++;
     if (r.textChanged) {
       textChanged++;
@@ -77,7 +84,7 @@ function progressOf(rows: ProgressRow[]): Progress {
       }
     }
   }
-  return { total: rows.length, labelled, scorable, unsure, textChanged, perSplit };
+  return { total: rows.length, labelled, scorable, unsure, textChanged, perSplit, edited };
 }
 
 async function datasetRows(version: string) {
@@ -90,7 +97,7 @@ async function datasetRows(version: string) {
 }
 
 function progressRows(rows: Awaited<ReturnType<typeof datasetRows>>): ProgressRow[] {
-  return rows.map((r) => ({ split: r.split, label: r.label, reviewStatus: r.reviewStatus, textChanged: isTextChanged(r, r.tender.contentHash) }));
+  return rows.map((r) => ({ labelChanges: r.labelChanges, split: r.split, label: scoringLabel(r, r.tender.contentHash), reviewStatus: r.reviewStatus, textChanged: isTextChanged(r, r.tender.contentHash) }));
 }
 
 /**
@@ -108,8 +115,12 @@ export async function getLabelingData(): Promise<{ datasetVersion: string | null
     testData: isTestDataset(version),
     progress: progressOf(progressRows(rows)),
     items: rows.map((r) => {
-      const revealed = r.firstLabel !== null || r.label !== null;
+      const revealed = r.firstLabelProvenance === "BLIND" && r.firstContentHash === r.tender.contentHash;
       return {
+        readOnlyReason: r.firstLabelProvenance === "LEGACY_NOT_BLIND"
+          ? "The original decision has no verified blind label. Use a new dataset version."
+          : isTextChanged(r, r.tender.contentHash) ? "The notice changed. Restore the archived text or label a new dataset version." : null,
+        contentHash: r.tender.contentHash, revision: r.revision,
         tenderId: r.tenderId,
         datasetVersion: r.datasetVersion,
         publicationNumber: r.tender.sourceId,
@@ -142,7 +153,9 @@ export type SnapshotView = {
   finishedAt: Date | null;
   config: SnapshotConfig;
   /** Labels frozen in the snapshot that were used in the metrics. */
-  countedLabels: number;
+  countedLabels: Record<"DEV" | "TEST", number>;
+  edited: Record<"DEV" | "TEST", number>;
+  edits: number;
 };
 
 export type EvaluationData = {
@@ -180,6 +193,9 @@ export async function getEvaluationData(): Promise<EvaluationData> {
     results: parseJson<ItemResult[]>(r.results, []),
   }));
   const labels = parseJson<SnapshotLabel[]>(snap.labels, []);
+  function countsBySplit(selected: SnapshotLabel[]) {
+    return { DEV: selected.filter(l => l.split === "DEV").length, TEST: selected.filter(l => l.split === "TEST").length };
+  }
   const test = inVariantOrder(runs.filter((r) => r.config.split === "TEST"));
   const dev = inVariantOrder(runs.filter((r) => r.config.split === "DEV"));
   return {
@@ -189,7 +205,9 @@ export async function getEvaluationData(): Promise<EvaluationData> {
     snapshot: {
       id: snap.id, startedAt: snap.startedAt, finishedAt: snap.finishedAt,
       config: parseJson<SnapshotConfig>(snap.config, {} as SnapshotConfig),
-      countedLabels: labels.filter((l) => l.counted).length,
+      countedLabels: countsBySplit(labels.filter(l => l.counted)),
+      edited: countsBySplit(labels.filter(l => l.labelChanges > 0)),
+      edits: labels.reduce((sum, l) => sum + l.labelChanges, 0),
     },
     test,
     dev,

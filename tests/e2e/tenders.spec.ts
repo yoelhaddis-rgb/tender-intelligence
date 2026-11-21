@@ -28,6 +28,7 @@ test("dashboard shows funnel cards, filters and the tender table", async ({ page
 test("filter by Martin narrows the rows", async ({ page }) => {
   await page.goto("/");
   const rows = page.getByRole("table").locator("tbody tr");
+  await expect(rows).toHaveCount(10);
   const before = await rows.count();
 
   await page.getByRole("group", { name: "Brand" }).getByRole("link", { name: "Martin" }).click();

@@ -25,8 +25,12 @@ export function recordsFile(version: string, dir = defaultDatasetDir(version)): 
 }
 
 export function loadDefinition(version: string, dir = defaultDatasetDir(version)): DatasetDefinition | null {
+  if (versionNumber(version) === null && !isTestDataset(version)) return null;
   const file = datasetFile(version, dir);
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as DatasetDefinition) : null;
+  if (!existsSync(file)) return null;
+  const def = JSON.parse(readFileSync(file, "utf8")) as DatasetDefinition;
+  if (def.datasetVersion !== version) throw new Error(`Definition version does not match ${version}.`);
+  return def;
 }
 
 /** Real dataset versions that have a definition file, oldest first. */
@@ -47,6 +51,7 @@ export type MembershipRow = { publicationNumber: string; split: string };
 export function validateMembership(def: Pick<DatasetDefinition, "datasetVersion" | "items">, rows: readonly MembershipRow[]): string[] {
   const problems: string[] = [];
   const want = new Map(def.items.map((i) => [i.publicationNumber, i.split]));
+  if (want.size !== def.items.length) problems.push("Duplicate notice in the dataset definition.");
   const seen = new Map<string, number>();
   for (const r of rows) seen.set(r.publicationNumber, (seen.get(r.publicationNumber) ?? 0) + 1);
   for (const [pub, n] of seen) if (n > 1) problems.push(`${pub} has ${n} label rows in ${def.datasetVersion}.`);
@@ -105,6 +110,7 @@ export function checkArchive(def: Pick<DatasetDefinition, "datasetVersion" | "it
     const hits = byPub.get(item.publicationNumber) ?? [];
     if (hits.length === 0) problems.push(`${item.publicationNumber} is missing from the archive.`);
     else if (hits.length > 1) problems.push(`${item.publicationNumber} is in the archive ${hits.length} times.`);
+    else if (hits[0].contentHash !== item.contentHash) problems.push(`${item.publicationNumber}: content drift from the dataset definition.`);
     else if (sha256(hits[0].analysisText) !== hits[0].contentHash) {
       problems.push(`${item.publicationNumber}: the archived text does not match its content hash.`);
     }
@@ -112,6 +118,16 @@ export function checkArchive(def: Pick<DatasetDefinition, "datasetVersion" | "it
   const want = new Set(def.items.map((i) => i.publicationNumber));
   for (const pub of byPub.keys()) if (!want.has(pub)) problems.push(`${pub} is in the archive but not in the definition.`);
   return problems;
+}
+
+/** Validate the saved reference before restoring records or scoring a real version. */
+export function readArchive(def: DatasetDefinition, dir?: string): RecordArchive {
+  const file = recordsFile(def.datasetVersion, dir);
+  if (!existsSync(file)) throw new Error(`No archive for ${def.datasetVersion}.`);
+  const archive: RecordArchive = JSON.parse(readFileSync(file, "utf8"));
+  const problems = checkArchive(def, archive);
+  if (problems.length) throw new Error(`Invalid archive for ${def.datasetVersion}: ${problems.join(" ")}`);
+  return archive;
 }
 
 type TenderRow = {

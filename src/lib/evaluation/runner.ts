@@ -4,7 +4,7 @@ import { PROMPT_VERSION } from "@/lib/ai/prompt";
 import { CATALOG, CATALOG_VERSION } from "@/lib/catalog";
 import type { Capability } from "@/lib/catalog/schema";
 import type { Split } from "./dataset";
-import { defaultDatasetDir, loadDefinition, validateMembership } from "./definition";
+import { defaultDatasetDir, loadDefinition, readArchive, sha256, validateMembership } from "./definition";
 import {
   cosine, EMBEDDING_DIMS, EMBEDDING_MODEL, EMBEDDING_TASK, embedTexts, NotRunError, type EmbeddingProvider, type EmbeddingUsage,
 } from "./embeddings";
@@ -12,10 +12,10 @@ import {
   catalogEmbeddingText, keywordPrediction, llmPrediction, semanticPrediction, VARIANTS, type MethodFamily, type VariantInfo,
 } from "./methods";
 import { computeMetrics, countScorableLabels, isScorable, tuneThreshold, type BinaryLabel } from "./metrics";
-import { effectiveReviewStatus } from "./schema";
+import { scoringLabel, effectiveReviewStatus } from "./schema";
 import { SUGGESTION_VERSION } from "./suggest";
 import {
-  currentDatasetVersion, EvalRefusedError, isTestDataset, MIN_CONFIRMED_LABELS,
+  currentDatasetVersion, evalTestMode, EvalRefusedError, isTestDataset, MIN_CONFIRMED_LABELS,
   type AnyRunMetrics, type CostBlock, type ItemResult, type RunConfig, type RunCost, type RunSummary, type SnapshotConfig, type SnapshotLabel,
 } from "./run-types";
 
@@ -31,6 +31,10 @@ type LoadedItem = {
   split: string;
   label: string | null;
   firstLabel: string | null;
+  latestLabel: string | null;
+  labelChanges: number;
+  firstLabelProvenance: string | null;
+  firstContentHash: string | null;
   /** Effective status: TEXT_CHANGED when the label was given on another text than the current one. */
   reviewStatus: string;
   labeler: string | null;
@@ -42,7 +46,7 @@ async function loadRows(db: PrismaClient, datasetVersion: string) {
   return db.evalLabel.findMany({
     where: { datasetVersion },
     include: {
-      tender: { select: { sourceId: true, title: true, analysisText: true, description: true, contentHash: true, dataCategory: true, sourceUrl: true } },
+      tender: { select: { source: true, sourceId: true, title: true, analysisText: true, description: true, contentHash: true, dataCategory: true, sourceUrl: true } },
     },
     orderBy: { createdAt: "asc" },
   });
@@ -60,7 +64,8 @@ function toItems(datasetVersion: string, rows: Awaited<ReturnType<typeof loadRow
       text: l.tender.analysisText.trim() ? l.tender.analysisText : `${l.tender.title}\n${l.tender.description}`,
       contentHash: l.tender.contentHash,
       split: l.split,
-      label: l.label,
+      label: scoringLabel(l, l.tender.contentHash),
+      latestLabel: l.label, labelChanges: l.labelChanges, firstContentHash: l.firstContentHash, firstLabelProvenance: l.firstLabelProvenance,
       firstLabel: l.firstLabel,
       reviewStatus: effectiveReviewStatus(l, l.tender.contentHash),
       labeler: l.labeler,
@@ -73,11 +78,12 @@ function base(i: LoadedItem): Omit<ItemResult, "predicted" | "detail"> {
   return { tenderId: i.tenderId, publicationNumber: i.publicationNumber, title: i.title, label: i.label, reviewStatus: i.reviewStatus };
 }
 
-function frozenLabel(i: LoadedItem): SnapshotLabel {
+function frozenLabel(i: LoadedItem, splits: readonly string[]): SnapshotLabel {
   return {
     tenderId: i.tenderId, publicationNumber: i.publicationNumber, title: i.title, sourceUrl: i.sourceUrl, split: i.split,
+    latestLabel: i.latestLabel, labelChanges: i.labelChanges, firstContentHash: i.firstContentHash, firstLabelProvenance: i.firstLabelProvenance,
     label: i.label, firstLabel: i.firstLabel, reviewStatus: i.reviewStatus, labeler: i.labeler, note: i.note,
-    labeledContentHash: i.labeledContentHash, contentHash: i.contentHash, counted: isScorable(i),
+    labeledContentHash: i.labeledContentHash, contentHash: i.contentHash, counted: splits.includes(i.split) && isScorable(i),
   };
 }
 
@@ -133,10 +139,27 @@ export async function runEvaluation(opts: RunOptions): Promise<RunResult> {
   const datasetVersion = opts.datasetVersion ?? (await currentDatasetVersion(db, opts.env));
   if (!datasetVersion) throw new EvalRefusedError("No evaluation dataset yet. Run npm run eval:build-dataset first.");
 
+  if (isTestDataset(datasetVersion) && !evalTestMode(opts.env)) throw new EvalRefusedError("Test dataset requires test mode and e2e.db.");
   const def = loadDefinition(datasetVersion, opts.datasetDir ?? defaultDatasetDir(datasetVersion));
   if (!def) throw new EvalRefusedError(`No definition file for dataset ${datasetVersion}. Run npm run eval:build-dataset first.`);
+  if (!isTestDataset(datasetVersion)) {
+    try {
+      readArchive(def, opts.datasetDir);
+    } catch (error) {
+      throw new EvalRefusedError(error instanceof Error ? error.message : "Cannot read the archived records.");
+    }
+  }
   const rows = await loadRows(db, datasetVersion);
   const problems = validateMembership(def, rows.map((r) => ({ publicationNumber: r.tender.sourceId, split: r.split })));
+  const hashes = new Map(def.items.map(item => [item.publicationNumber, item.contentHash]));
+  for (const { tender } of rows) {
+    if (tender.contentHash !== hashes.get(tender.sourceId) || tender.contentHash !== sha256(tender.analysisText)) {
+      problems.push(`Content drift for ${tender.sourceId}. Restore the archived version or build a new dataset.`);
+    }
+    if (!isTestDataset(datasetVersion) && (tender.source !== "TED" || tender.dataCategory !== "REAL_PUBLIC")) {
+      problems.push(`Unexpected source for ${tender.sourceId}.`);
+    }
+  }
   if (problems.length > 0) {
     throw new EvalRefusedError(
       `The labels in the database do not match dataset ${datasetVersion} (${problems.length} problem(s)): ${problems.slice(0, 5).join(" ")} ` +
@@ -160,7 +183,7 @@ export async function runEvaluation(opts: RunOptions): Promise<RunResult> {
     catalogVersion: CATALOG_VERSION, suggestionVersion: SUGGESTION_VERSION, testData,
   };
   const snapshot = await db.evalSnapshot.create({
-    data: { datasetVersion, status: "RUNNING", config: JSON.stringify(snapshotConfig), labels: JSON.stringify(all.map(frozenLabel)) },
+    data: { datasetVersion, status: "RUNNING", config: JSON.stringify(snapshotConfig), labels: JSON.stringify(all.map(i => frozenLabel(i, splits))) },
   });
 
   const summaries: RunSummary[] = [];

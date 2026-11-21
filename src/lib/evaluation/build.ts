@@ -11,7 +11,7 @@ export type DatasetDefinition = {
   biasWarning: string;
   pool: { description: string; size: number; strata: Record<Stratum, number> };
   quotas: Record<Stratum, number>;
-  items: DatasetItem[];
+  items: (DatasetItem & { contentHash: string })[];
   syntheticSanityCheck: { note: string; sourceIds: string[] };
   /** File with the exact input records (normalised fields + raw TED JSON), e.g. dataset-v1-records.json. */
   recordsFile?: string;

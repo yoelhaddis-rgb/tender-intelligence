@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { testSeedAllowed } from "./test-guard";
 import type { Split } from "./dataset";
 import type { MethodFamily } from "./methods";
 import type { BinaryLabel, Metrics } from "./metrics";
@@ -93,6 +94,10 @@ export type SnapshotLabel = {
   split: string;
   label: string | null;
   firstLabel: string | null;
+  latestLabel: string | null;
+  labelChanges: number;
+  firstContentHash: string | null;
+  firstLabelProvenance: string | null;
   /** Effective status at run time (TEXT_CHANGED when the text changed after labelling). */
   reviewStatus: string;
   labeler: string | null;
@@ -115,7 +120,7 @@ export type SnapshotConfig = {
 };
 
 export function evalTestMode(env: Record<string, string | undefined> = process.env): boolean {
-  return env.EVAL_TEST_MODE === "1";
+  return testSeedAllowed(env).ok;
 }
 
 export function isTestDataset(version: string): boolean {

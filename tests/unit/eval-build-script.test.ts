@@ -52,6 +52,17 @@ describe("eval:build-dataset", { timeout: 60_000 }, () => {
     expect(await db.evalLabel.count({ where: { datasetVersion: "v1" } })).toBe(48);
   });
 
+  it("refuses archive replacement and restore into a drifted database", async () => {
+    const file = path.join(dir, "dataset-v1-records.json");
+    const original = readFileSync(file, "utf8");
+    expect(build("--write-archive").status).toBe(2);
+    expect(readFileSync(file, "utf8")).toBe(original);
+    const tender = await db.tender.findFirstOrThrow();
+    await db.tender.update({ where: { id: tender.id }, data: { contentHash: "changed" } });
+    expect(build("--from-archive").stderr).toMatch(/Content drift/);
+    await db.tender.update({ where: { id: tender.id }, data: { contentHash: tender.contentHash } });
+  });
+
   it("finding 5: --rebuild is refused with human labels, and --force makes a NEW version without touching v1", async () => {
     const one = await db.evalLabel.findFirstOrThrow({ where: { datasetVersion: "v1" } });
     await db.evalLabel.update({ where: { id: one.id }, data: { label: "UNSURE", firstLabel: "UNSURE", reviewStatus: "CONFIRMED" } });
