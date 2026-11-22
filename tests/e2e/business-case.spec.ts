@@ -6,7 +6,10 @@ test("edit and compare workloads, then inspect the sources and server settings",
   await expect(volume).toHaveValue("200");
   await page.getByLabel("Scenario defaults").selectOption({ label: "Conservative" });
   await expect(page.getByText("Reviewing flagged notices takes more time", { exact: false })).toBeVisible();
-  await expect(page.getByText("-2.5", { exact: true })).toBeVisible();
+  await expect(page.getByText("-3.25", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Seconds to glance at a non-flagged notice")).toHaveValue("30");
+  await page.getByLabel("Scenario defaults").selectOption({ label: "Base" });
+  await expect(page.getByText("13.33", { exact: true })).toBeVisible();
   await page.getByLabel("Scenario defaults").selectOption({ label: "Optimistic" });
   await expect(volume).toHaveValue("250");
   await volume.fill("0");
