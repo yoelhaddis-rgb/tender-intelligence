@@ -10,6 +10,10 @@ test("edit and compare workloads, then inspect the sources and server settings",
   await expect(page.getByLabel("Seconds to glance at a non-flagged notice")).toHaveValue("30");
   await page.getByLabel("Scenario defaults").selectOption({ label: "Base" });
   await expect(page.getByText("13.33", { exact: true })).toBeVisible();
+  const glance = page.getByLabel("Seconds to glance at a non-flagged notice");
+  await glance.fill("");
+  await expect(page.getByText(/Enter a valid non-negative/)).toBeVisible();
+  await glance.fill("30");
   await page.getByLabel("Scenario defaults").selectOption({ label: "Optimistic" });
   await expect(volume).toHaveValue("250");
   await volume.fill("0");

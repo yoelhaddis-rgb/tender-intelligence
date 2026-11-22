@@ -21,6 +21,8 @@ describe("business case", () => {
     const result = calculate({ ...inputs, glance: 30 }, 0);
     expect(result.glanceHours).toBeCloseTo(80 / 60);
     expect(result.hoursReleased).toBeCloseTo(20 - 2 - 80 / 60);
+    // When every notice is flagged there is nothing left to glance at.
+    expect(calculate({ ...inputs, glance: 30, flagged: 100 }, 0).glanceHours).toBe(0);
   });
   it("gives the documented results for the three default scenarios", () => {
     const defaults = (index: number) => Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.defaults[index]])) as typeof inputs;

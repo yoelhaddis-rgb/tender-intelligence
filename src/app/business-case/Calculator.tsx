@@ -38,7 +38,7 @@ export default function Calculator({ cost, paidEquivalent, model }: { cost: numb
         <small id={key + "-source"}>{key in edits ? "Estimate · your input" : origin(key, scenario)}</small>
       </div>)}</div>
       <p><strong>AI cost per notice</strong> · {cost === null ? "No complete live cost sample" : "€" + cost.toFixed(6) + " actually charged, from logged usage"} ({model}).</p>
-      {paidEquivalent !== null && <p><strong>Paid-tier equivalent</strong> · €{paidEquivalent.toFixed(6)} per notice: what the same logged tokens would cost at the published paid price (1 USD taken as 1 EUR). A calculation, not money paid.{valid && <> At the volume and weeks above that is about €{number.format(inputs.volume * inputs.weeks * paidEquivalent)} a year.</>}</p>}
+      {paidEquivalent === null ? <p><strong>Paid-tier equivalent</strong> · No complete paid-equivalent sample.</p> : <p><strong>Paid-tier equivalent</strong> · €{paidEquivalent.toFixed(6)} per notice: what the same logged tokens would cost at the published paid price (1 USD taken as 1 EUR). A calculation, not money paid.{valid && <> At the volume and weeks above that is about €{number.format(inputs.volume * inputs.weeks * paidEquivalent)} a year.</>}</p>}
     </section>
     <section aria-live="polite"><h2>Estimated outcome</h2>
       {valid ? <><dl>{[
