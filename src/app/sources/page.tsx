@@ -14,7 +14,7 @@ export default function SourcesPage() {
     <section><h2>What the business case numbers mean</h2>
       <p><strong>Case.</strong> The brief gives about 200 notices a week and a relevant share of 3–5%. Wilo’s actual workload still needs to be measured.</p>
       <p><strong>Source.</strong> A study at a construction firm supports about one minute for a quick scan. A deeper review can take longer. <a href="https://kth.diva-portal.org/smash/get/diva2:2101569/FULLTEXT01.pdf">KTH tender screening study</a></p>
-      <p><strong>Estimate.</strong> Scenario review times, flagged shares and hourly costs are assumptions. The research brief checks its hourly estimates against the 2025 German manufacturing average of €49.50 per hour. <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/04/PD26_148_624.html">Destatis labour costs</a></p>
+      <p><strong>Estimate.</strong> Scenario review times, quick-glance times, flagged shares and hourly costs are assumptions. The research brief checks its hourly estimates against the 2025 German manufacturing average of €49.50 per hour. <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/04/PD26_148_624.html">Destatis labour costs</a></p>
       <p><strong>Measured usage.</strong> Live calls record provider token counts. The server calculates cost using the configured billing tier, published rates and an assumed euro conversion. Replays make no new calls. <a href="https://ai.google.dev/gemini-api/docs/pricing">Gemini rates</a> · <a href="https://developers.openai.com/api/docs/pricing">OpenAI rates</a></p>
     </section>
     <section><h2>What to measure in a pilot</h2>
