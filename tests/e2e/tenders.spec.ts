@@ -119,6 +119,15 @@ test("menu separates daily work from pages for managers and builders", async ({ 
   await expect(managers.getByText("For managers and builders", { exact: true })).toBeVisible();
   await expect(daily.getByRole("link")).toHaveText(["Tenders"]);
   await expect(managers.getByRole("link")).toHaveText(["Evaluation", "Business case", "Sources", "Settings", "Usage & costs"]);
+
+  // On a phone the headings are only for screen readers, but both groups stay usable.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(managers).toBeAttached();
+  // sr-only leaves a 1×1 px box, which Playwright still counts as "visible", so check the size.
+  const headingBox = await managers.getByText("For managers and builders", { exact: true }).boundingBox();
+  expect(headingBox?.width ?? 0).toBeLessThanOrEqual(1);
+  await managers.getByRole("link", { name: "Business case" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Business case" })).toBeVisible();
 });
 
 test("take screenshots of the dashboard and a detail page", async ({ page }) => {

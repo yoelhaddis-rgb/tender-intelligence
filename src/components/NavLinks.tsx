@@ -8,7 +8,7 @@ type NavGroup = { id: string; label: string; items: NavItem[] };
 
 // Sales engineers only need the work list. The other pages are for managers and for the
 // people who build and test the tool, so they sit in a separate group (FBB-114).
-export const NAV_GROUPS: NavGroup[] = [
+const NAV_GROUPS: NavGroup[] = [
   { id: "daily", label: "Daily work", items: [{ href: "/", label: "Tenders" }] },
   {
     id: "managers",
