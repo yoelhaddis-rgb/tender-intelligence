@@ -4,7 +4,7 @@ An LLM-assisted screening workspace that reads public EU tender notices, ranks t
 
 **VU case study (AI for Business), client: Wilo. This repo is my individual version.** A teammate did the later redesign.
 
-**Live: [team demo](https://wilo-tender-intelligence.vercel.app)** (the group's read-only deployment; recorded answers, no API key, nothing is saved).
+**Live demo: https://tender-intelligence-iota.vercel.app** (read-only; recorded answers, no API key, nothing is saved).
 
 ![Dashboard, a MEDIUM tender, its evidence quote and the decision form](docs/img/tender.gif)
 
