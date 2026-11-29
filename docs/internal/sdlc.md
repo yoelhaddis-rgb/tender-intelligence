@@ -7,7 +7,7 @@
 5. **PR** with the template. Ticket moves to *In Review*.
 6. **Review** by a different model than the builder. Blocking findings are fixed; larger nits become follow-up tickets.
 7. **CI green** on the latest commit, then merge to `main`. Ticket to *Done* with a comment (PR link, outcome, model).
-8. **Model log.** One row per finished ticket in `docs/model-log.md`.
+8. **Model log.** One row per finished ticket in `docs/internal/model-log.md`.
 
 ## Definition of done
 

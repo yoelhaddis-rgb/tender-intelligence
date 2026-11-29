@@ -32,6 +32,7 @@ Every number on `/evaluation` states its `n`. Notices labelled *Unsure* are left
   48 notices exactly as they were in the database used for the set (normalised fields, `analysisText`, `contentHash`
   and the raw TED record; public TED data, about 0.7 MB). Archived on 2026-11-21 from that database. A unit test checks
   that every v1 notice is in it once and that each `contentHash` is the SHA-256 of its text.
+- **Privacy check (2026-11-29):** before the repo was prepared for sharing, `prisma/demo/demo.sqlite` and `dataset-v1-records.json` were scanned for e-mail addresses, phone numbers and contact fields. None were found (the imported TED fields hold organisation names only), so nothing was redacted and the v1 hashes are unchanged.
 - **Sampling: stratified, NOT random.** Each notice is put in one stratum by a transparent rule (`src/lib/evaluation/dataset.ts`):
 
 | Stratum | Rule | In pool | Selected | DEV / TEST |
