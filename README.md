@@ -66,4 +66,4 @@ npm run dev
 Checks: `npm run check` (lint, typecheck, 264 unit tests, build) and `npm run test:e2e` (23 browser tests).
 Live AI calls need a `GEMINI_API_KEY` and `APP_MODE=live`; see [docs/ai-pipeline.md](docs/ai-pipeline.md).
 
-Built with the help of coding agents; design, evaluation and decisions are mine.
+Code mostly written by coding agents in a ticket, build and independent-review workflow I set up (logs in docs/internal). I chose the questions, metrics, goals and what to accept.
